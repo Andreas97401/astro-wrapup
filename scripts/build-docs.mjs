@@ -10,6 +10,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const year = new Date().getFullYear();
 execFileSync(process.execPath, [path.join(ROOT, "scripts/build-web.mjs")], { stdio: "inherit" });
 fs.writeFileSync(path.join(ROOT, "docs/index.html"), render(null));
-fs.writeFileSync(path.join(ROOT, "docs/demo.html"), render({ year, lang: null, source: "both", sources: { claude: demoStats(year, "claude"), gpt: demoStats(year, "gpt") }, generated: Date.now() }));
+fs.writeFileSync(path.join(ROOT, "docs/demo.html"), render({ year, lang: null, source: "both", sources: { claude: demoStats(year, "claude"), gpt: demoStats(year, "gpt") }, generated: Date.now(), demo: true }));
 fs.writeFileSync(path.join(ROOT, "docs/.nojekyll"), "");
 console.log("docs/: index.html (web app), demo.html, app/");

@@ -91,7 +91,9 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 .list .t { font: 750 16px/1.15 var(--round); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list .v { font: 700 13px/1 var(--round); opacity: .75; font-variant-numeric: tabular-nums; }
 body.hide-names .name { filter: blur(7px); }
-.drop-mode #srcSeg, .drop-mode #eye, .drop-mode #pause, .drop-mode .nav { display: none; }
+.drop-mode #srcSeg, .drop-mode #eye, .drop-mode #pause, .drop-mode .nav, .drop-mode #home { display: none; }
+a.icon.home { text-decoration: none; opacity: .9; }
+a.icon.home[hidden] { display: none; }
 .drop { transition: box-shadow .2s; }
 .drop.over { box-shadow: inset 0 0 0 4px #ffd36b; }
 .drop { padding-top: 54px; padding-bottom: 26px; }
@@ -295,6 +297,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 </defs></svg>
 
 <div class="bar" role="toolbar">
+  <a class="icon home" id="home" href="./" hidden></a>
   <div class="seg" id="srcSeg"></div>
   <div class="seg" id="langSeg"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
   <button class="icon" id="eye" aria-pressed="false" title="Hide project names">◐</button>
@@ -453,6 +456,7 @@ const T = {
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude, Codex or ChatGPT history found in these files.", allTime: "all time",
     save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
+    home: "← Home", makeYours: "Make yours →", demoBadge: "Example data",
     recording: "Recording your video (about 20 s). Keep this tab open.", videoSaved: "Video saved", noVideo: "Video export is not supported in this browser",
     saved: "Image saved", copied: "Copied to clipboard",
     shareSay: "Post it. I want to be famous.",
@@ -596,6 +600,7 @@ const T = {
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
     save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
+    home: "← Accueil", makeYours: "Fais le tien →", demoBadge: "Données d'exemple",
     recording: "Enregistrement de la vidéo (20 s environ). Garde cet onglet ouvert.", videoSaved: "Vidéo enregistrée", noVideo: "Ce navigateur ne sait pas exporter la vidéo",
     saved: "Image enregistrée", copied: "Copiée dans le presse-papiers",
     shareSay: "Publie-la. Je veux être célèbre.",
@@ -1008,7 +1013,8 @@ function shareSlide(s) {
     <div class="row in" style="align-items:center;gap:14px"><div style="width:74px;height:74px;flex:none">${astro("happy")}</div>
       <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
     <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
-    <div class="ctas in"><button class="cta" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="video">${L.video}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
+    ${WRAP.demo ? `<div class="ctas in"><a class="cta" href="./?lang=${lang}">${L.makeYours}</a></div>` : ""}
+    <div class="ctas in"><button class="cta${WRAP.demo ? " ghost" : ""}" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="video">${L.video}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
     <p class="small foot in" style="margin-top:14px">${SITE}</p>`;
 }
 function shareTiles(S, D) {
@@ -1034,7 +1040,7 @@ function controls() {
   $("eye").title = L.hide;
   $("pause").title = L.pause;
   $("brandL").innerHTML = `${astro("")}Astro ${L.wrapped}`;
-  $("brandR").textContent = `${src === "both" ? "Claude + GPT" : L[src]} · ${WRAP.year}`;
+  $("brandR").textContent = WRAP.demo ? L.demoBadge : `${src === "both" ? "Claude + GPT" : L[src]} · ${WRAP.year}`;
   document.documentElement.lang = lang;
 }
 
@@ -1046,6 +1052,10 @@ function build() {
     return `<section class="slide ${s.noMascot ? "full " : ""}${s.bg}" data-i="${i}" ${s.confetti ? "data-confetti=1" : ""}>${s.html}${m}</section>`;
   }).join("");
   $("progress").innerHTML = deck.map(() => "<i><b></b></i>").join("");
+  const home = $("home");
+  home.hidden = !(WRAP.demo || WRAP.web);
+  home.textContent = t().home;
+  home.href = `./?lang=${lang}`;
   controls();
   go(Math.min(idx, deck.length - 1), true);
 }
@@ -1307,7 +1317,7 @@ async function ingest(files) {
     let r = await wrapFromFiles(files, { year, onProgress: prog });
     if (!r.claude && !r.gpt) { r = await wrapFromFiles(files, { all: true, onProgress: prog }); year = L.allTime; }
     if (!r.claude && !r.gpt) return showDrop({ ...back, msg: L.dropNone });
-    WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false };
+    WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false, web: true };
     src = WRAP.source; idx = 0;
     boot();
   } catch (err) {
