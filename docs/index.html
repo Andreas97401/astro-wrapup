@@ -45,6 +45,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 .brand { position: absolute; top: 28px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; z-index: 4; font: 700 12px/1 var(--round); letter-spacing: .02em; opacity: .85; }
 .brand span { display: flex; align-items: center; gap: 6px; }
 .brand svg { width: 18px; height: 18px; }
+/* Laptop and desktop: a landscape card, the story on the left, Astro on the right, arrows to move. */
+.arrow { display: none; position: absolute; top: 50%; z-index: 6; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 0; background: #ffffff1f; color: inherit; font: 700 22px/1 var(--round); cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .2s, opacity .2s; }
+.arrow:hover { background: #ffffff38; } .arrow:disabled { opacity: 0; pointer-events: none; }
+.stage.light .arrow { background: #17122e14; } .stage.light .arrow:hover { background: #17122e26; }
+.arrow.prev { left: 14px; } .arrow.next { right: 14px; }
 .nav { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 2fr; z-index: 3; pointer-events: none; }
 .nav div { cursor: pointer; }
 
@@ -307,6 +312,15 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
 @media (max-width: 560px) { #pause { display: none; } }
 @media (max-width: 560px) { .bar { flex-wrap: nowrap; gap: 6px; padding: 0 8px; } .bar .lbl, .seg button .dot, #srcSeg button:disabled, body:not(.drop-mode) #langSeg button[aria-pressed="true"] { display: none; } .seg button, .icon { padding: 10px 11px; } }
 @media (max-width: 560px) { .mascot { bottom: 66px; width: clamp(84px, 27cqi, 108px); height: clamp(84px, 27cqi, 108px); } .say { bottom: clamp(110px, 32cqi, 124px); right: clamp(86px, 27cqi, 108px); } .slide { padding-bottom: 190px; } .slide.full { padding-bottom: 80px; } }
+@media (min-width: 900px) and (min-aspect-ratio: 23 / 20) {
+  .stage { height: min(calc(100vh - 92px), 800px); aspect-ratio: 16 / 10; max-width: min(calc(100vw - 48px), 1280px); }
+  body:not(.drop-mode):not(.still) .arrow { display: block; }
+  .slide { padding: 74px calc(38% + 24px) 56px 76px; }
+  .slide.drop { padding: 64px max(76px, calc(50% - 290px)) 40px; }
+  .mascot { right: 11%; bottom: 16%; width: clamp(150px, 17cqi, 220px); height: clamp(150px, 17cqi, 220px); }
+  .mascot.lg { width: clamp(170px, 20cqi, 250px); height: clamp(170px, 20cqi, 250px); }
+  .say { right: 7%; bottom: calc(16% + clamp(150px, 17cqi, 220px) + 6px); max-width: min(270px, 27cqi); font-size: 15px; padding: 12px 15px; }
+}
 </style>
 </head>
 <body>
@@ -330,6 +344,7 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
 <main class="stage" id="stage">
   <div class="progress" id="progress"></div>
   <div class="brand"><span id="brandL"></span><span id="brandR"></span></div>
+  <button class="arrow prev" data-step="-1" aria-label="Previous">&lsaquo;</button><button class="arrow next" data-step="1" aria-label="Next">&rsaquo;</button>
   <div id="slides"></div>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
 </main>
@@ -1195,7 +1210,8 @@ function fitSlide(sl) {
   const m = sl.querySelector(":scope > .mascot:not(.center)"), say = sl.querySelector(":scope > .say[data-say]");
   const was = say?.textContent;
   if (say) say.textContent = say.dataset.say;
-  const mTop = m ? m.getBoundingClientRect().top - 8 : base, sTop = say ? say.getBoundingClientRect().top - 8 : base;
+  const side = matchMedia("(min-width: 900px) and (min-aspect-ratio: 23 / 20)").matches;
+  const mTop = m && !side ? m.getBoundingClientRect().top - 8 : base, sTop = say && !side ? say.getBoundingClientRect().top - 8 : base;
   if (say) say.textContent = was;
   let floor = Math.min(base, mTop, sTop);
   const fits = () => {
@@ -1218,6 +1234,8 @@ function go(i, keep) {
   idx = Math.max(0, Math.min(deck.length - 1, i));
   if (!keep && idx !== was) SND.play(deck[idx]?.share ? "finale" : idx > was ? "next" : "back", idx);
   document.querySelectorAll(".slide").forEach((el, k) => el.classList.toggle("on", k === idx));
+  document.querySelector(".arrow.prev").disabled = idx === 0;
+  document.querySelector(".arrow.next").disabled = idx === deck.length - 1;
   document.querySelectorAll(".progress i").forEach((el, k) => { el.classList.toggle("done", k < idx); el.querySelector("b").style.width = k < idx ? "100%" : "0"; });
   $("stage").classList.toggle("light", deck[idx]?.bg === "bg-sand");
   elapsed = 0;
@@ -1547,6 +1565,7 @@ document.addEventListener("click", (e) => {
   else if (b?.id === "sound") { SND.set(!SND.on); soundButton(); SND.play("click"); }
   else if (b?.dataset.act) act(b.dataset.act);
   else if (b?.id === "pause") setPaused(!paused);
+  else if (b?.dataset.step) go(idx + Number(b.dataset.step));
   else if (e.target.closest("#stage") && !e.target.closest("button, a, label, input, .mascot")) {
     const r = $("stage").getBoundingClientRect();
     go(e.clientX - r.left < r.width / 3 ? idx - 1 : idx + 1);
