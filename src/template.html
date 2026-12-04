@@ -118,6 +118,7 @@ a.icon.home[hidden] { display: none; }
 .zone b { font: 800 16px/1.2 var(--round); }
 .zone small { font-size: 12px; opacity: .7; }
 .drop.over .zone, .drop.over .doors { box-shadow: inset 0 0 0 3px #ffd36b; }
+.cta.launch { display: flex; justify-content: center; margin-top: 12px; padding: 16px 20px; font-size: 17px; }
 .cmd { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; padding: 6px 6px 6px 14px; border-radius: 16px; background: #0006; box-shadow: inset 0 0 0 1px #ffffff26; position: relative; z-index: 4; }
 .cmd code { flex: 1; font: 600 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
 .cmd .cta { padding: 9px 14px; }
@@ -443,9 +444,11 @@ const T = {
     bothNote: "Both? Start with the terminal: it offers to add your exports at the end.",
     seeDemo: "See an example first", back: "Back",
     trust: "Nothing is uploaded. Open source code on GitHub.",
-    codeTitle: "Paste this in your Terminal",
+    codeTitle: "One click",
+    launch: "▶ Open in Claude Code", launchHint: "Claude Code opens in a temporary folder and asks if you trust it: choose Yes. The command is already typed: press Enter.",
+    orCopy: "No Claude Code (Codex, other)? Copy the command into your Terminal:",
     copyCmd: "Copy", cmdCopied: "Copied. Paste it in your Terminal.",
-    codeHints: ["Already in Claude Code? Type it with a ! in front.", "\"command not found\"? Install Node from nodejs.org, then run it again.", "Only the claude.ai website or app? Go back and take the other door."],
+    codeHints: ["\"command not found\"? Install Node from nodejs.org, then run it again.", "Only the claude.ai website or app? Go back and take the other door."],
     mobileTitle: "Open this page on your computer",
     mobileSub: "The command runs in a computer terminal. Copy the link and open it there.",
     copyLink: "Copy the link", linkCopied: "Link copied",
@@ -590,9 +593,11 @@ const T = {
     bothNote: "Les deux ? Commence par le terminal : il te propose d'ajouter tes exports à la fin.",
     seeDemo: "Voir un exemple d'abord", back: "Retour",
     trust: "Rien n'est envoyé. Code ouvert sur GitHub.",
-    codeTitle: "Colle ça dans ton Terminal",
+    codeTitle: "Un clic",
+    launch: "▶ Lancer dans Claude Code", launchHint: "Claude Code s'ouvre dans un dossier temporaire et demande si tu lui fais confiance : choisis Yes. La commande est déjà tapée : appuie sur Entrée.",
+    orCopy: "Pas Claude Code (Codex, autre) ? Copie la commande dans ton Terminal :",
     copyCmd: "Copier", cmdCopied: "Copié. Colle-la dans ton Terminal.",
-    codeHints: ["Déjà dans Claude Code ? Tape-la avec un ! devant.", "« command not found » ? Installe Node sur nodejs.org, puis relance.", "Seulement le site ou l'appli Claude ? Reviens et prends l'autre porte."],
+    codeHints: ["« command not found » ? Installe Node sur nodejs.org, puis relance.", "Seulement le site ou l'appli Claude ? Reviens et prends l'autre porte."],
     mobileTitle: "Ouvre cette page sur ton ordi",
     mobileSub: "La commande se lance dans le terminal d'un ordinateur. Copie le lien et ouvre-le là-bas.",
     copyLink: "Copier le lien", linkCopied: "Lien copié",
@@ -1145,6 +1150,10 @@ async function act(a) {
 /* ---------- Web mode: drop your files, everything parsed in this page ---------- */
 let dropState = {};
 const CMD = "npx -y github:Andreas97401/astro-wrapup";
+// Official Claude Code deep link: opens a terminal with the prompt pre-filled, never submitted. "!" runs it as a shell command.
+// It opens in a temp folder, never the home folder, so the "trust this folder?" check is about an empty place.
+const LAUNCH_DIR = /Windows/.test(navigator.userAgent) ? "C:\\Users\\Public" : "/tmp";
+const LAUNCH = "claude-cli://open?q=" + encodeURIComponent(`! ${CMD} --tmp`) + "&cwd=" + encodeURIComponent(LAUNCH_DIR);
 const KEEP = /\.(jsonl|json|zip)$/i;
 const isPhone = () => matchMedia("(pointer: coarse)").matches && innerWidth < 820;
 function showDrop(state = dropState) {
@@ -1166,7 +1175,8 @@ function showDrop(state = dropState) {
   } else if (door === "code") {
     body = `${back}<div class="mascot center sm">${astro("happy")}</div>` + (isPhone()
       ? `<h2>${L.mobileTitle}</h2><p class="sub">${L.mobileSub}</p><div class="ctas"><button class="cta" data-drop="copylink">${L.copyLink}</button></div>`
-      : `<h2>${L.codeTitle}</h2><div class="cmd"><code>${CMD}</code><button class="cta" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
+      : `<h2>${L.codeTitle}</h2><a class="cta launch" href="${LAUNCH}">${L.launch}</a><p class="small">${L.launchHint}</p>
+        <p class="small" style="margin-top:16px">${L.orCopy}</p><div class="cmd"><code>${CMD}</code><button class="cta ghost" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
   } else if (door === "gpt") {
     const link = `https://${SITE}/?door=gpt&lang=${lang}`;
     const mail = `mailto:?subject=${encodeURIComponent(L.mailSubject)}&body=${encodeURIComponent(L.mailBody(link))}`;
