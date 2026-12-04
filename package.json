@@ -21,7 +21,8 @@
     "build:web": "node scripts/build-web.mjs",
     "build:docs": "node scripts/build-docs.mjs",
     "qa": "node scripts/qa.mjs",
-    "qa:quick": "node scripts/qa.mjs --quick --no-video"
+    "qa:quick": "node scripts/qa.mjs --quick --no-video",
+    "preview": "node scripts/preview.mjs"
   },
   "engines": {
     "node": ">=18"
