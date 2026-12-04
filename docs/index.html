@@ -450,8 +450,11 @@ const T = {
     mobileSub: "The command runs in a computer terminal. Copy the link and open it there.",
     copyLink: "Copy the link", linkCopied: "Link copied",
     gptTitle: "Export your history",
-    gptSteps: ["Claude: Settings, Privacy, Export data (website or desktop app, not the phone).", "ChatGPT: Settings, Data controls, Export data.", "The email arrives within minutes. Keep this tab open, or come back to this page.", "Drop the zip here. Both? Choose both zips together."],
+    gptSteps: ["Claude: Settings, Privacy, Export data (website or desktop app). The email takes a few hours, up to 12.", "ChatGPT: Settings, Data controls, Export data. The email takes a few minutes.", "Start it now and come back to this page when the email lands.", "Drop the zip here. Both? Choose both zips together."],
     pickZip: "Choose the zip(s)",
+    mailMe: "Email me the link", mailSubject: "My Astro Wrap-Up",
+    mailBody: (u) => `When the export email lands, download the zip and drop it here: ${u}`,
+    welcomeBack: "Welcome back! Your export has arrived? Drop the zip below.",
     zipTrust: "The zip is read inside this page. Nothing is uploaded.",
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude, Codex or ChatGPT history found in these files.", allTime: "all time",
@@ -594,8 +597,11 @@ const T = {
     mobileSub: "La commande se lance dans le terminal d'un ordinateur. Copie le lien et ouvre-le là-bas.",
     copyLink: "Copier le lien", linkCopied: "Lien copié",
     gptTitle: "Exporte ton historique",
-    gptSteps: ["Claude : Paramètres, Confidentialité, Exporter les données (site ou appli ordi, pas le téléphone).", "ChatGPT : Paramètres, Contrôles des données, Exporter les données.", "Le mail arrive en quelques minutes. Garde cet onglet, ou reviens sur cette page.", "Dépose le zip ici. Les deux ? Choisis les deux zips ensemble."],
+    gptSteps: ["Claude : Paramètres, Confidentialité, Exporter les données (site ou appli ordi). Le mail met quelques heures, jusqu'à 12.", "ChatGPT : Paramètres, Contrôles des données, Exporter les données. Le mail met quelques minutes.", "Lance-le maintenant et reviens sur cette page quand le mail arrive.", "Dépose le zip ici. Les deux ? Choisis les deux zips ensemble."],
     pickZip: "Choisir le ou les zips",
+    mailMe: "M'envoyer le lien par mail", mailSubject: "Mon Astro Wrap-Up",
+    mailBody: (u) => `Quand le mail de l'export arrive, télécharge le zip et dépose-le ici : ${u}`,
+    welcomeBack: "Re-bonjour ! Ton export est arrivé ? Dépose le zip ci-dessous.",
     zipTrust: "Le zip est lu dans cette page. Rien n'est envoyé.",
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
@@ -1256,6 +1262,7 @@ const isPhone = () => matchMedia("(pointer: coarse)").matches && innerWidth < 82
 function showDrop(state = dropState) {
   dropState = state;
   const L = t(), door = state.door;
+  try { if (door === "gpt") localStorage.setItem("astro-wrapup-export", String(Date.now())); else if (door === "code") localStorage.removeItem("astro-wrapup-export"); } catch {}
   document.body.classList.add("drop-mode");
   document.documentElement.lang = lang;
   document.querySelectorAll("#langSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
@@ -1273,8 +1280,11 @@ function showDrop(state = dropState) {
       ? `<h2>${L.mobileTitle}</h2><p class="sub">${L.mobileSub}</p><div class="ctas"><button class="cta" data-drop="copylink">${L.copyLink}</button></div>`
       : `<h2>${L.codeTitle}</h2><div class="cmd"><code>${CMD}</code><button class="cta" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
   } else if (door === "gpt") {
-    body = `${back}<h2>${L.gptTitle}</h2><ol class="steps">${L.gptSteps.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
-      <label class="zone"><span class="mascot center sm">${astro("excited")}</span><b>${L.pickZip}</b><small>${L.zipTrust}</small><input type="file" id="pickFiles" multiple accept=".zip,.json" hidden></label>${msg}`;
+    const link = `https://${SITE}/?door=gpt&lang=${lang}`;
+    const mail = `mailto:?subject=${encodeURIComponent(L.mailSubject)}&body=${encodeURIComponent(L.mailBody(link))}`;
+    body = `${back}${state.back ? `<p class="small warn">${L.welcomeBack}</p>` : ""}<h2>${L.gptTitle}</h2><ol class="steps">${L.gptSteps.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+      <label class="zone"><span class="mascot center sm">${astro("excited")}</span><b>${L.pickZip}</b><small>${L.zipTrust}</small><input type="file" id="pickFiles" multiple accept=".zip,.json" hidden></label>
+      <a class="demo-link" href="${mail}">✉ ${L.mailMe}</a>${msg}`;
   } else {
     body = `<div class="mascot center">${astro("wave excited")}</div><h1>${L.homeTitle}</h1><p class="sub">${L.homeSub}</p>
       <div class="doors"><button class="door" data-drop="code">${L.doorCode}<small>${L.doorCodeSub}</small></button><button class="door alt" data-drop="gpt">${L.doorGpt}<small>${L.doorGptSub}</small></button></div>
@@ -1318,6 +1328,7 @@ async function ingest(files) {
     if (!r.claude && !r.gpt) { r = await wrapFromFiles(files, { all: true, onProgress: prog }); year = L.allTime; }
     if (!r.claude && !r.gpt) return showDrop({ ...back, msg: L.dropNone });
     WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false, web: true };
+    try { localStorage.removeItem("astro-wrapup-export"); } catch {}
     src = WRAP.source; idx = 0;
     boot();
   } catch (err) {
@@ -1383,7 +1394,14 @@ function boot() {
 }
 blinkLoop();
 glanceLoop();
-if (WRAP) boot(); else showDrop({ door: ["code", "gpt"].includes(Q.get("door")) ? Q.get("door") : undefined });
+function startDoor() {
+  if (["code", "gpt"].includes(Q.get("door"))) return { door: Q.get("door") };
+  let at = 0;
+  try { at = +localStorage.getItem("astro-wrapup-export") || 0; } catch {}
+  const age = Date.now() - at;
+  return age > 30 * 60e3 && age < 3 * 864e5 ? { door: "gpt", back: true } : {}; // started the export earlier: straight to the drop zone
+}
+if (WRAP) boot(); else showDrop(startDoor());
 </script>
 </body>
 </html>
