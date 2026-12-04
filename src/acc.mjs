@@ -30,14 +30,16 @@ const DAY = 864e5;
 
 // Masks what should never end up on a shared card: emails, URLs, keys, paths, long numbers.
 export function mask(text, max = 140) {
-  let t = String(text)
+  let t = String(text).slice(0, 4000) // only 140 characters are kept: never run the regexes on a 100 KB paste
     .replace(/<[^>]{1,80}>/g, " ")
     .replace(/\[(pasted|image)[^\]]*\]/gi, " ")
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "•••@•••")
-    .replace(/https?:\/\/\S+/g, "[lien]")
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[lien]")
+    .replace(/\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|dev|app|ai|co|fr|be|ch|au|uk|de|ca|me|xyz|sh|cloud|tech|site)\b(?:\/\S*)?/gi, "[lien]")
     .replace(/\b(sk|pk|rk|ghp|gho|xox[abp]|AKIA|AIza)[-_A-Za-z0-9]{12,}\b/g, "[clé]")
     .replace(/\b[A-Za-z0-9_\-]{32,}\b/g, "[clé]")
-    .replace(/(~|\/Users|\/home|[A-Z]:\\)[^\s"'`]*/g, "[chemin]")
+    .replace(/(~|\/Users|\/home|[A-Za-z]:\\)[^\s"'`]*/g, "[chemin]")
+    .replace(/(^|[^\w.~\\/])(?:[A-Za-z]:[\\/]|\\\\|\/)(?:[^\s\\/"'`]+[\\/])+[^\s"'`]*/g, "$1[chemin]") // /srv/app/.env, \\server\share\x, d:/work/x (no lookbehind: old Safari)
     .replace(/\b\d[\d\s-]{6,}\d\b/g, "•••")
     .replace(/\s+/g, " ")
     .trim();

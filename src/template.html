@@ -27,7 +27,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 
 /* Controls */
 .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 5; }
-.seg { display: flex; padding: 3px; border-radius: 999px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; backdrop-filter: blur(12px); }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .seg button, .icon { appearance: none; border: 0; background: transparent; color: #fff; font: 600 13px/1 var(--round); padding: 10px 14px; border-radius: 999px; cursor: pointer; opacity: .72; transition: background .2s, opacity .2s, transform .2s; }
 .seg button:hover, .icon:hover { opacity: 1; }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); opacity: 1; }
@@ -97,7 +97,7 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 
 /* Lists */
 .list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 18px; }
-.list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: #ffffff1c; backdrop-filter: blur(6px); }
+.list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: #ffffff1c; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .bg-sand .list li, .bg-teal .list li, .bg-plum .list li { background: #17122e0d; }
 .list li:first-child { background: #fff; color: var(--ink); }
 .list .n { font: 850 20px/1 var(--round); opacity: .5; }
@@ -358,7 +358,7 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
   <div class="brand"><span id="brandL"></span><span id="brandR"></span></div>
   <button class="arrow prev" data-step="-1" aria-label="Previous">&lsaquo;</button><button class="arrow next" data-step="1" aria-label="Next">&rsaquo;</button>
   <div id="slides"></div>
-  <div id="astroLive" role="button" aria-label="Astro"></div>
+  <div id="astroLive" role="button" tabindex="0" aria-label="Astro"></div>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
 </main>
 <div class="toast" id="toast"></div>
@@ -515,6 +515,7 @@ const T = {
     zipTrust: "The zip is read inside this page. Nothing is uploaded.",
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude, Codex or ChatGPT history found in these files.", allTime: "all time",
+    dropErr: (m) => m === "TOO_BIG" ? "This export is too big to read in a browser. Run the Terminal command instead, it reads it on your computer." : m === "OLD_BROWSER" ? "This browser is too old to open zips. Update it, or try Chrome or Firefox." : `I could not read this file: ${m}`,
     save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
     soundOn: "Sound on", soundOff: "Mute",
     home: "← Home", makeYours: "Make yours →", demoBadge: "Example data",
@@ -669,6 +670,7 @@ const T = {
     zipTrust: "Le zip est lu dans cette page. Rien n'est envoyé.",
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
+    dropErr: (m) => m === "TOO_BIG" ? "Cet export est trop gros pour un navigateur. Lance plutôt la commande dans le Terminal, elle le lit sur ton ordinateur." : m === "OLD_BROWSER" ? "Ce navigateur est trop ancien pour ouvrir les zips. Mets-le à jour, ou essaie Chrome ou Firefox." : `Je n'ai pas pu lire ce fichier : ${m}`,
     save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
     soundOn: "Activer le son", soundOff: "Couper le son",
     home: "← Accueil", makeYours: "Fais le tien →", demoBadge: "Données d'exemple",
@@ -1096,8 +1098,8 @@ const SND = (() => {
     play(name, i = 0) { if (!on || !ctx || ctx.state !== "running" || document.body.classList.contains("still")) return; try { play(PICK[name](i)); } catch {} },
   };
 })();
-addEventListener("pointerdown", () => SND.unlock(), true);
-addEventListener("keydown", () => SND.unlock(), true);
+// pointerdown only counts as a gesture for a mouse: on a phone the tap ends on pointerup / touchend / click.
+for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => SND.unlock(), true);
 function soundButton() {
   const b = $("sound");
   if (!b) return;
@@ -1337,6 +1339,13 @@ async function recordVideo() {
   if (recordVideo.busy) return;
   recordVideo.busy = true;
   const btn = document.querySelector('.slide.on [data-act="video"]'), label = btn?.innerHTML;
+  // Whatever fails (an encoder that refuses, a tab sent to the background), the button comes back.
+  try { return await recordVideoInto(btn, mime, L); } catch { toast(L.noVideo); } finally {
+    if (btn) { btn.innerHTML = label; btn.classList.remove("rec"); btn.disabled = false; }
+    recordVideo.busy = false;
+  }
+}
+async function recordVideoInto(btn, mime, L) {
   const ring = (p, left) => { if (btn) btn.innerHTML = `<span class="ring" style="--p:${p.toFixed(3)}"></span>${left} s`; };
   if (btn) { btn.classList.add("rec"); btn.disabled = true; }
   const W = 1080, H = 1920, cv = document.createElement("canvas");
@@ -1363,11 +1372,9 @@ async function recordVideo() {
   await stopped;
   const blob = new Blob(chunks, { type: mime.split(";")[0] }), u = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = u; a.download = `astro-wrapup-${WRAP.year}-${src}.${mime.includes("mp4") ? "mp4" : "webm"}`; a.click();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
   SND.play("done");
   toast(L.videoSaved);
-  if (btn) { btn.innerHTML = label; btn.classList.remove("rec"); btn.disabled = false; }
-  recordVideo.busy = false;
   return { size: blob.size, type: blob.type, seconds: total };
 }
 function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
@@ -1395,13 +1402,14 @@ function drawAstro(x, X, Y, size) {
 async function act(a) {
   if (a === "replay") return go(0);
   if (a === "video") { setPaused(true); return recordVideo(); }
-  const blob = await shareImage();
+  // Safari only lets the clipboard be written inside the click: hand it the promise of the image right away.
   if (a === "copy" && navigator.clipboard && window.ClipboardItem) {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); SND.play("copy"); return toast(t().copied); } catch {}
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": shareImage() })]); SND.play("copy"); return toast(t().copied); } catch {}
   }
+  const blob = await shareImage();
   const u = URL.createObjectURL(blob), el = document.createElement("a");
   el.href = u; el.download = `astro-wrapup-${WRAP.year}-${src}.png`; el.click();
-  setTimeout(() => URL.revokeObjectURL(u), 2000);
+  setTimeout(() => URL.revokeObjectURL(u), 60000); // iOS may still be showing its download sheet
   SND.play("saved");
   toast(t().saved);
 }
@@ -1500,8 +1508,11 @@ async function ingest(files) {
   try {
     const { wrapFromFiles } = await import("./app/web.mjs");
     const prog = (d, n) => { const bar = $("meterBar"); if (bar) bar.style.width = `${(d / Math.max(1, n)) * 100}%`; const m = $("dropMsg"); if (m) m.textContent = L.dropReading(n, d); };
-    let year = new Date().getFullYear();
+    const now = new Date();
+    let year = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear(); // in January, the year that just ended
     let r = await wrapFromFiles(files, { year, onProgress: prog });
+    // A file that could not be read says why, instead of a second full pass and "nothing found".
+    if (!r.claude && !r.gpt && r.found?.errors?.length) { SND.play("error"); return showDrop({ ...back, msg: L.dropErr(r.found.errors[0].error) }); }
     if (!r.claude && !r.gpt) { r = await wrapFromFiles(files, { all: true, onProgress: prog }); year = L.allTime; }
     if (!r.claude && !r.gpt) { SND.play("error"); return showDrop({ ...back, msg: L.dropNone }); }
     WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false, web: true };
@@ -1550,7 +1561,8 @@ document.addEventListener("keydown", (e) => {
   if (!WRAP) return;
   if (e.key === "ArrowRight") go(idx + 1);
   else if (e.key === "ArrowLeft") go(idx - 1);
-  else if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+  else if (e.key === " " && !e.target.closest?.("button, a, [role=button]")) { e.preventDefault(); setPaused(!paused); }
+  else if ((e.key === "Enter" || e.key === " ") && e.target.id === "astroLive") { e.preventDefault(); poke(); }
 });
 let holdT, held = false, wasPaused = false;
 $("stage").addEventListener("pointerdown", (e) => {
@@ -1558,7 +1570,9 @@ $("stage").addEventListener("pointerdown", (e) => {
   held = false; wasPaused = paused;
   holdT = setTimeout(() => { held = true; setPaused(true); }, 260);
 });
-$("stage").addEventListener("pointerup", () => { clearTimeout(holdT); if (held && !wasPaused) setPaused(false); });
+const release = () => { clearTimeout(holdT); if (held && !wasPaused) setPaused(false); };
+// a press that turns into a scroll or a system gesture ends in pointercancel: without it the story stayed paused
+for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) $("stage").addEventListener(ev, release);
 $("stage").addEventListener("click", (e) => { if (held) { e.stopPropagation(); held = false; } }, true);
 
 let fitT;

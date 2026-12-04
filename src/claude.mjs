@@ -21,19 +21,28 @@ export async function collectClaude(acc, { dirs, history, onProgress } = {}) {
   const files = dirs.flatMap((d) => listFiles(d, ".jsonl"));
   const seen = claudeSeen();
   let done = 0;
+  const skipped = [];
   for (const file of files) {
     const r = claudeFile(acc, seen, file);
-    const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
-    for await (const line of rl) r.line(line);
+    try {
+      const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
+      for await (const line of rl) r.line(line);
+    } catch {
+      skipped.push(file); // unreadable (owned by root after a sudo run, deleted meanwhile): skip it, keep the rest
+    }
     r.end();
     onProgress?.(++done, files.length);
   }
   // The prompt history outlives the transcripts: it brings back the months Claude Code cleaned up.
   if (history && fs.existsSync(history)) {
     const h = claudeHistory(acc, seen);
-    const rl = readline.createInterface({ input: fs.createReadStream(history, { encoding: "utf8" }), crlfDelay: Infinity });
-    for await (const line of rl) h.line(line);
-    if (h.end()) return files.length + 1;
+    try {
+      const rl = readline.createInterface({ input: fs.createReadStream(history, { encoding: "utf8" }), crlfDelay: Infinity });
+      for await (const line of rl) h.line(line);
+    } catch {
+      skipped.push(history);
+    }
+    if (h.end()) return Object.assign(files.length + 1 - skipped.length, { skipped });
   }
-  return files.length;
+  return Object.assign(files.length - skipped.length, { skipped });
 }

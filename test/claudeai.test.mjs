@@ -34,14 +34,14 @@ test("claude.ai export: prompts, replies, tools, estimated tokens", () => {
   assert.equal(s.tokens.estimated, true);
 });
 
-test("CLI routes a claude.ai export to Claude and a ChatGPT one to GPT", () => {
+test("CLI routes a claude.ai export to Claude and a ChatGPT one to GPT", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrapup-"));
   const c = path.join(dir, "claude.json"), g = path.join(dir, "gpt.json");
   fs.writeFileSync(c, JSON.stringify(convs));
   fs.writeFileSync(g, JSON.stringify(chatgptConvs));
   const claude = new Acc(), gpt = new Acc();
-  assert.equal(collectExport(c, { claude, gpt }), "claude");
-  assert.equal(collectExport(g, { claude, gpt }), "gpt");
+  assert.equal(await collectExport(c, { claude, gpt }), "claude");
+  assert.equal(await collectExport(g, { claude, gpt }), "gpt");
   assert.equal(claude.finish("Claude").counts.prompts, 2);
   assert.equal(gpt.finish("GPT").counts.prompts, 1);
 });

@@ -32,6 +32,7 @@ export function codexFile(acc, seenSessions, file) {
     } catch {
       return;
     }
+    if (!o || typeof o !== "object") return;
     const ts = Date.parse(o.timestamp);
     if (Number.isFinite(ts)) lastTs = ts;
     const p = o.payload || {};

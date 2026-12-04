@@ -95,13 +95,29 @@ export async function zipEntryStream(src, nameMatcher) {
   const entry = (await zipEntries(blob)).find((x) => !x.name.endsWith("/") && match(x.name));
   if (!entry) return null;
   if (entry.flags & 1) throw new Error(`Encrypted zip entry: ${entry.name}`);
+  if (entry.size > MAX_TEXT) throw new Error("TOO_BIG");
   const head = await bytesAt(blob, entry.offset, entry.offset + 30);
   if (u32(head, 0) !== 0x04034b50) throw new Error("Broken zip local header");
   const start = entry.offset + 30 + u16(head, 26) + u16(head, 28);
   const data = blob.slice(start, start + entry.compressedSize).stream();
   if (entry.method === 0) return data;
-  if (entry.method === 8) return data.pipeThrough(new DecompressionStream("deflate-raw"));
+  if (entry.method === 8) {
+    if (typeof DecompressionStream === "undefined") throw new Error("OLD_BROWSER");
+    try { return data.pipeThrough(new DecompressionStream("deflate-raw")); } catch { throw new Error("OLD_BROWSER"); } // Safari < 16.4
+  }
   throw new Error(`Unsupported zip compression method ${entry.method} for ${entry.name}`);
+}
+
+const MAX_TEXT = 450 * 2 ** 20; // past ~512 MB a browser cannot hold the text as one string
+
+// Texts of every entry whose name matches (a big export is split in numbered parts), in name order.
+export async function readZipEntries(src, nameMatcher) {
+  const blob = toBlob(src);
+  const match = matcherOf(nameMatcher);
+  const names = (await zipEntries(blob)).filter((x) => !x.name.endsWith("/") && match(x.name)).map((x) => x.name).sort();
+  const out = [];
+  for (const n of names) out.push(await readZipEntry(blob, n));
+  return out;
 }
 
 // Text of the first entry whose name matches (exact name, "dir/name" suffix, RegExp or function), or null.

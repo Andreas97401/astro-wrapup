@@ -1,7 +1,7 @@
 // ChatGPT export parsing. Pure (no node: imports): used by the CLI and the browser.
 
 export function parseConversations(raw) {
-  const data = JSON.parse(raw);
+  const data = JSON.parse(String(raw).replace(/^\uFEFF/, "")); // some editors save JSON with a BOM
   if (!Array.isArray(data)) throw new Error("This does not look like a conversations.json export");
   return data;
 }

@@ -57,6 +57,7 @@ export function claudeFile(acc, seen, file) {
     } catch {
       return;
     }
+    if (!o || typeof o !== "object") return;
     const ts = Date.parse(o.timestamp);
     const session = o.sessionId || o.session_id || file;
     const project = projectName(o.cwd);
@@ -78,10 +79,11 @@ export function claudeFile(acc, seen, file) {
         }
       }
       for (const b of Array.isArray(m.content) ? m.content : []) {
+        if (!b) continue;
         if (b.type === "text" && b.text) pend.text += b.text + "\n";
         if (b.type === "tool_use" && b.id && !seen.seenTool.has(b.id)) {
           seen.seenTool.add(b.id);
-          acc.tool({ ts, session, project, name: toolName(b.name) });
+          acc.tool({ ts, session, project, name: toolName(b.name || "") });
         }
       }
       return;
@@ -132,6 +134,7 @@ export function claudeHistory(acc, seen) {
     } catch {
       return;
     }
+    if (!o || typeof o !== "object") return;
     const text = typeof o.display === "string" ? o.display.trim() : "";
     const ts = typeof o.timestamp === "number" ? o.timestamp : Date.parse(o.timestamp);
     if (!text || !ts || o.type) return;

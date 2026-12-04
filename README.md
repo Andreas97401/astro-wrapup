@@ -66,7 +66,7 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 ```
 --source <claude|gpt|both>   View to open first
 --lang <fr|en>               Language (default: your system language)
---year <YYYY>                Year to wrap (default: this year)
+--year <YYYY>                Year to wrap (default: this year; in January, the one that just ended)
 --all                        Your whole history
 --export <path>              Add a claude.ai or ChatGPT export (zip, folder or conversations.json), repeat for both
 --out <file>                 Where to write the page

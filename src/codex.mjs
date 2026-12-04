@@ -15,12 +15,17 @@ export async function collectCodex(acc, { dirs = codexDirs(), onProgress } = {})
   const files = dirs.flatMap((d) => listFiles(d, ".jsonl"));
   const seenSessions = new Set();
   let done = 0;
+  const skipped = [];
   for (const file of files) {
     const r = codexFile(acc, seenSessions, file);
-    const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
-    for await (const line of rl) r.line(line);
+    try {
+      const rl = readline.createInterface({ input: fs.createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
+      for await (const line of rl) r.line(line);
+    } catch {
+      skipped.push(file); // unreadable (owned by root after a sudo run, deleted meanwhile): skip it, keep the rest
+    }
     r.end();
     onProgress?.(++done, files.length);
   }
-  return files.length;
+  return Object.assign(files.length - skipped.length, { skipped });
 }

@@ -99,7 +99,7 @@ test("Codex reader reads prompts, tools and final token totals", async () => {
   assert.equal(s.projects[0].name, "api");
 });
 
-test("ChatGPT export reader estimates tokens", () => {
+test("ChatGPT export reader estimates tokens", async () => {
   const dir = tmp();
   const file = path.join(dir, "conversations.json");
   fs.writeFileSync(file, JSON.stringify([{ id: "c1", title: "Trip", mapping: {
@@ -107,7 +107,7 @@ test("ChatGPT export reader estimates tokens", () => {
     b: { message: { author: { role: "assistant" }, create_time: T0 / 1000 + 5, metadata: { model_slug: "gpt-5" }, content: { parts: ["Here is a plan."] } } },
   } }]));
   const a = new Acc();
-  collectChatGPT(a, file);
+  await collectChatGPT(a, file);
   const s = a.finish("GPT");
   assert.equal(s.counts.prompts, 1);
   assert.equal(s.counts.polite, 1);

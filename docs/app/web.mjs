@@ -6,7 +6,7 @@ import { codexFile } from "./codex-core.mjs";
 import { parseConversations, ingestConversations } from "./chatgpt-core.mjs";
 import { isClaudeAi, ingestClaudeAi } from "./claudeai-core.mjs";
 import { streamLines } from "./lines.mjs";
-import { readZipEntry } from "./unzip.mjs";
+import { readZipEntries } from "./unzip.mjs";
 
 const HEAD = 64 * 1024;
 const CODEX_TYPES = new Set(["session_meta", "turn_context", "event_msg", "response_item", "compacted"]);
@@ -97,9 +97,10 @@ export async function wrapFromFiles(files, { year = new Date().getFullYear(), al
     let kind = "chatgpt";
     await guard(f, "chatgpt", async () => {
       const head = await f.slice(0, 4).text();
-      const raw = head.startsWith("PK\u0003\u0004") ? await readZipEntry(f, CONVERSATIONS) : await f.text();
-      if (raw == null) throw new Error("No conversations.json in this zip");
-      const convs = parseConversations(raw);
+      if (!head.startsWith("PK\u0003\u0004") && f.size > 450 * 2 ** 20) throw new Error("TOO_BIG");
+      const raws = head.startsWith("PK\u0003\u0004") ? await readZipEntries(f, CONVERSATIONS) : [await f.text()];
+      if (!raws.length) throw new Error("No conversations.json in this zip");
+      const convs = raws.flatMap((raw) => parseConversations(raw));
       if (isClaudeAi(convs)) {
         kind = "claudeai";
         ingestClaudeAi(a, convs);
