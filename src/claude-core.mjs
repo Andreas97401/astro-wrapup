@@ -21,7 +21,7 @@ export function toolName(name = "") {
 
 // Dedupe state shared by every file of one run (resumed sessions repeat messages across files).
 export function claudeSeen() {
-  return { seenMsg: new Set(), seenUser: new Set(), seenTool: new Set() };
+  return { seenMsg: new Set(), seenUser: new Set(), seenTool: new Set(), sessions: new Set() };
 }
 
 // One transcript file: feed it every line, then call end().
@@ -60,6 +60,7 @@ export function claudeFile(acc, seen, file) {
     const ts = Date.parse(o.timestamp);
     const session = o.sessionId || o.session_id || file;
     const project = projectName(o.cwd);
+    seen.sessions?.add(session);
 
     if (o.type === "system" && o.subtype === "compact_boundary") {
       acc.compaction({ ts });
@@ -116,4 +117,31 @@ export function claudeFile(acc, seen, file) {
   }
 
   return { line, end: flush };
+}
+
+// ~/.claude/history.jsonl: every prompt typed in Claude Code, kept long after the transcripts are
+// cleaned up (30 days by default). Read it AFTER the transcripts: sessions they already cover are skipped,
+// the rest fills the months that are gone (prompts, days, hours, words; no tokens).
+export function claudeHistory(acc, seen) {
+  let n = 0;
+  function line(line) {
+    if (!line || !line.includes('"display"')) return;
+    let o;
+    try {
+      o = JSON.parse(line);
+    } catch {
+      return;
+    }
+    const text = typeof o.display === "string" ? o.display.trim() : "";
+    const ts = typeof o.timestamp === "number" ? o.timestamp : Date.parse(o.timestamp);
+    if (!text || !ts || o.type) return;
+    const session = o.sessionId || "history:" + new Date(ts).toISOString().slice(0, 13) + ":" + (o.project || "");
+    if (seen.sessions?.has(session)) return;
+    const project = projectName(o.project);
+    n++;
+    if (text.startsWith("/")) return acc.slashCommand({ ts, session, project, name: text.split(/\s/)[0] });
+    if (NOT_PROMPT.test(text)) return;
+    acc.prompt({ ts, session, project, text });
+  }
+  return { line, end: () => n };
 }

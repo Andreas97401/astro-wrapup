@@ -4,15 +4,20 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { listFiles } from "./files.mjs";
-import { claudeSeen, claudeFile } from "./claude-core.mjs";
+import { claudeSeen, claudeFile, claudeHistory } from "./claude-core.mjs";
 export { toolName } from "./claude-core.mjs";
 
+const claudeBase = () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
 export function claudeDirs() {
-  const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-  return [path.join(base, "projects")];
+  return [path.join(claudeBase(), "projects")];
 }
 
-export async function collectClaude(acc, { dirs = claudeDirs(), onProgress } = {}) {
+// The default run reads ~/.claude/projects and ~/.claude/history.jsonl. Custom dirs read no history unless given.
+export async function collectClaude(acc, { dirs, history, onProgress } = {}) {
+  if (!dirs) {
+    dirs = claudeDirs();
+    if (history === undefined) history = path.join(claudeBase(), "history.jsonl");
+  }
   const files = dirs.flatMap((d) => listFiles(d, ".jsonl"));
   const seen = claudeSeen();
   let done = 0;
@@ -22,6 +27,13 @@ export async function collectClaude(acc, { dirs = claudeDirs(), onProgress } = {
     for await (const line of rl) r.line(line);
     r.end();
     onProgress?.(++done, files.length);
+  }
+  // The prompt history outlives the transcripts: it brings back the months Claude Code cleaned up.
+  if (history && fs.existsSync(history)) {
+    const h = claudeHistory(acc, seen);
+    const rl = readline.createInterface({ input: fs.createReadStream(history, { encoding: "utf8" }), crlfDelay: Infinity });
+    for await (const line of rl) h.line(line);
+    if (h.end()) return files.length + 1;
   }
   return files.length;
 }

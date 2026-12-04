@@ -54,6 +54,7 @@ Claude Code only keeps 30 days of history by default. When that is all there is,
 | Source | Read from |
 |---|---|
 | Claude Code | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR`) |
+| Claude Code, older months | `~/.claude/history.jsonl`: every prompt you typed, kept after the transcripts are cleaned up (prompts, days and hours, no tokens) |
 | Codex | `~/.codex/sessions` (or `$CODEX_HOME`) |
 | claude.ai | your data export: Settings, Privacy, Export data, then `--export path/to/export.zip` |
 | ChatGPT | your data export: Settings, Data controls, Export data, then `--export path/to/export.zip` |

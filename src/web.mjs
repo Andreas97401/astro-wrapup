@@ -1,7 +1,7 @@
 // Browser entry: turns files the user drops into the same stats as the CLI. Nothing is uploaded.
 // Pure (no node: imports). Runs in browsers and in Node 20+ (File/Blob globals).
 import { Acc } from "./acc.mjs";
-import { claudeSeen, claudeFile } from "./claude-core.mjs";
+import { claudeSeen, claudeFile, claudeHistory } from "./claude-core.mjs";
 import { codexFile } from "./codex-core.mjs";
 import { parseConversations, ingestConversations } from "./chatgpt-core.mjs";
 import { isClaudeAi, ingestClaudeAi } from "./claudeai-core.mjs";
@@ -11,7 +11,7 @@ import { readZipEntry } from "./unzip.mjs";
 const HEAD = 64 * 1024;
 const CODEX_TYPES = new Set(["session_meta", "turn_context", "event_msg", "response_item", "compacted"]);
 const CLAUDE_TYPES = new Set(["user", "assistant", "system", "summary", "file-history-snapshot", "queue-operation"]);
-const CONVERSATIONS = (name) => /(^|\/)conversations\.json$/.test(name);
+const CONVERSATIONS = (name) => /(^|\/)conversations[^/]*\.json$/.test(name); // conversations.json, or a numbered part
 
 const pathOf = (f) => f.webkitRelativePath || f.name || "file";
 const baseOf = (f) => pathOf(f).split(/[\\/]/).pop().toLowerCase();
@@ -37,6 +37,7 @@ export async function detectKind(file) {
     }
     if (!o || typeof o !== "object") continue;
     if (CODEX_TYPES.has(o.type) && o.payload && typeof o.payload === "object") return "codex";
+    if (typeof o.display === "string" && "timestamp" in o && !o.type) return "history";
     if (o.sessionId || o.uuid || CLAUDE_TYPES.has(o.type)) return "claude";
   }
   // First lines too long to fit in the head: fall back on markers.
@@ -57,7 +58,7 @@ async function feedLines(file, reader) {
 export async function wrapFromFiles(files, { year = new Date().getFullYear(), all = false, onProgress } = {}) {
   const range = all ? {} : { from: new Date(year, 0, 1).getTime(), to: new Date(year + 1, 0, 1).getTime() - 1 };
   const found = { claude: 0, codex: 0, chatgpt: 0, claudeai: 0, skipped: [], errors: [] };
-  const groups = { claude: [], codex: [], chatgpt: [] };
+  const groups = { claude: [], history: [], codex: [], chatgpt: [] };
   const list = [...files].sort((x, y) => (pathOf(x) < pathOf(y) ? -1 : pathOf(x) > pathOf(y) ? 1 : 0));
   for (const f of list) {
     let kind = null;
@@ -72,7 +73,7 @@ export async function wrapFromFiles(files, { year = new Date().getFullYear(), al
     else found.skipped.push(pathOf(f));
   }
 
-  const total = groups.claude.length + groups.codex.length + groups.chatgpt.length;
+  const total = groups.claude.length + groups.history.length + groups.codex.length + groups.chatgpt.length;
   let done = 0;
   const step = () => onProgress?.(++done, total);
   const guard = async (f, kind, fn) => {
@@ -88,6 +89,7 @@ export async function wrapFromFiles(files, { year = new Date().getFullYear(), al
   const a = new Acc(range), b = new Acc(range);
   const seen = claudeSeen();
   for (const f of groups.claude) await guard(f, "claude", () => feedLines(f, claudeFile(a, seen, pathOf(f))));
+  for (const f of groups.history) await guard(f, "claude", () => feedLines(f, claudeHistory(a, seen)));
 
   const seenSessions = new Set();
   for (const f of groups.codex) await guard(f, "codex", () => feedLines(f, codexFile(b, seenSessions, pathOf(f))));
