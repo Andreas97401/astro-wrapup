@@ -45,7 +45,7 @@ Astro reacts to every slide: blinks, follows your cursor, gets dizzy on big numb
 
 ## Privacy
 
-Everything runs on your machine, in the terminal or in your browser tab. Nothing is uploaded, there is no server, no analytics. The page holds counts, your top words and two short prompt excerpts, with emails, keys, file paths, links and long numbers masked. The ◐ button blurs project names and quotes on screen; `--anonymize` removes them from the file before you share it.
+Everything runs on your machine, in the terminal or in your browser tab. Nothing is uploaded, there is no server, no analytics. The page holds counts, your top words and two short prompt excerpts, with emails, keys, file paths, links and long numbers masked. `--anonymize` removes project names and quotes from the file before you share it.
 
 Claude Code only keeps 30 days of history by default. When that is all there is, the story says "your last month" instead of pretending it is your year.
 
