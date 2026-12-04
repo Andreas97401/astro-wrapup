@@ -8,7 +8,9 @@
 npx github:Andreas97401/astro-wrapup
 ```
 
-Want to see it first, without your own logs? `npx github:Andreas97401/astro-wrapup --demo`
+No terminal? Open **[andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/)** and drop your `~/.claude/projects` folder, your Codex sessions or your ChatGPT export zip. The files are read inside the page: nothing is uploaded.
+
+Want to see it first? [The demo](https://andreas97401.github.io/astro-wrapup/demo.html), or `npx github:Andreas97401/astro-wrapup --demo`.
 
 ## What you get
 
@@ -16,22 +18,29 @@ Want to see it first, without your own logs? `npx github:Andreas97401/astro-wrap
 |---|---|
 | Claude vs GPT | Pick Claude, GPT, or both side by side, in English or French |
 | Conversations | Prompts, sessions, active days |
+| The prompt that opened the portal | The first prompt of your biggest session (emails, keys, paths and links masked) |
+| A few words, an essay back | Your shortest ask with the longest answer |
 | Time together | Active hours, your longest session |
 | Tokens | Tokens processed, and how many novels that would be |
-| The receipt | What your year would cost at public API prices (an estimate, not your bill) |
+| The receipt | What your year would cost at public API prices, and how many times your subscription paid for itself (estimates, not your bill) |
 | Your clock | When you prompt: night owl, early bird or office hours |
-| Your calendar | Longest daily streak, busiest day, month by month |
+| Your calendar | Longest daily streak, busiest day, record month |
+| Season 2 | The project you dropped and came back to |
 | Projects, tools, models | Where your prompts went, which tools ran, sub-agents launched |
 | Your words | Words you repeat, how many times you typed "continue", your favourite slash command |
+| Your style | Favourite format, phrase of the year, how often you ask for tests and reviews |
+| Final boss | Your longest run of "no, start over" |
 | Manners | Thank yous, sorrys, ALL CAPS moments, "you're absolutely right" count |
 | Your AI personality | The Conductor, the Director, the Night Shift, the Machine... |
-| Share card | Save a 1080x1920 image or copy it to your clipboard |
+| Share card | Save a 1080x1920 image, copy it, or export a 20-second MP4 story for LinkedIn, Instagram or TikTok |
 
 Astro reacts to every slide: blinks, follows your cursor, gets dizzy on big numbers, sweats over the receipt. Tap him.
 
 ## Privacy
 
-Everything runs on your machine. Nothing is uploaded, there is no server, no analytics. The page is a single HTML file with your numbers inside. Prompt text is never stored in it, only counts and your top words (`--anonymize` removes those and renames your projects before you share the file).
+Everything runs on your machine, in the terminal or in your browser tab. Nothing is uploaded, there is no server, no analytics. The page holds counts, your top words and two short prompt excerpts, with emails, keys, file paths, links and long numbers masked. The ◐ button blurs project names and quotes on screen; `--anonymize` removes them from the file before you share it.
+
+Claude Code only keeps 30 days of history by default. When that is all there is, the story says "your last month" instead of pretending it is your year.
 
 ## Sources
 
@@ -58,11 +67,11 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 --no-open                    Do not open the browser
 ```
 
-Node 18 or newer, zero dependencies. `npm test` runs the suite.
+Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:docs` rebuilds the web version in `docs/`.
 
 ## Français
 
-**Ton année avec Claude Code et GPT, racontée comme une story.** `npx github:Andreas97401/astro-wrapup --lang fr`, et la page s'ouvre dans ton navigateur. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
+**Ton année avec Claude Code et GPT, racontée comme une story.** `npx github:Andreas97401/astro-wrapup --lang fr`, ou sans terminal sur [la version web](https://andreas97401.github.io/astro-wrapup/) : tu glisses ton dossier, la page s'ouvre. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
 
 ---
 

@@ -1,5 +1,6 @@
 // Accumulator: collectors feed it events, it keeps only aggregates.
-// No prompt text is stored, only word counts and a few counters.
+// Prompt text is not kept, except two short masked excerpts (the prompt that opened
+// your biggest session, your shortest ask with the longest answer). --anonymize drops them.
 import { costOf } from "./pricing.mjs";
 
 const GAP = 15 * 60e3; // a pause longer than this ends an "active" stretch
@@ -17,6 +18,34 @@ const RAGE = /\b(wtf|fuck\w*|shit|damn|crap|putain|merde|bordel|chiant|wrong|sti
 const ABS_RIGHT = /(you('| a)re absolutely right|vous avez (tout à fait|parfaitement|absolument) raison|tu as (tout à fait|parfaitement|absolument) raison)/gi;
 const REPEATABLE = /^(continue|go|go on|vas-y|vas y|ok|okay|oui|yes|next|suite|continue please|keep going|do it|fais-le|fais le|lance|go ahead)[\s.!]*$/i;
 
+const CORRECTION = /^(non|no|nope|nah|pas ça|pas comme ça|recommence|redo|again|try again|toujours pas|still|wrong|faux|encore|ça marche pas|ça ne marche|doesn'?t work|not working|it'?s broken|c'est cassé|annule|revert|undo)\b/i;
+const FORMATS = {
+  table: /\b(tableaux?|(in|as|into) a table|markdown table|table format)\b/i, list: /\b(listes?|lists?|bullets?|puces)\b/i, json: /\bjson\b/i,
+  summary: /\b(résumés?|resume|summary|summarize|tl;?dr|synthèse)\b/i, steps: /\b(étapes?|steps?|step by step|pas à pas)\b/i,
+  short: /\b(courte?s?|short|concise?|brief|bref|brève)\b/i,
+};
+const QC = /\b(tests?|teste[rz]?|vérifie[rz]?|verify|check|relis|relire|review|revois|critique|audit)\b/i;
+const WORD = /[\p{L}][\p{L}'’-]*/gu;
+const DAY = 864e5;
+
+// Masks what should never end up on a shared card: emails, URLs, keys, paths, long numbers.
+export function mask(text, max = 140) {
+  let t = String(text)
+    .replace(/<[^>]{1,80}>/g, " ")
+    .replace(/\[(pasted|image)[^\]]*\]/gi, " ")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "•••@•••")
+    .replace(/https?:\/\/\S+/g, "[lien]")
+    .replace(/\b(sk|pk|rk|ghp|gho|xox[abp]|AKIA|AIza)[-_A-Za-z0-9]{12,}\b/g, "[clé]")
+    .replace(/\b[A-Za-z0-9_\-]{32,}\b/g, "[clé]")
+    .replace(/(~|\/Users|\/home|[A-Z]:\\)[^\s"'`]*/g, "[chemin]")
+    .replace(/\b\d[\d\s-]{6,}\d\b/g, "•••")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t.length > max) t = t.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+  return t;
+}
+const wordCount = (t) => (String(t).match(WORD) || []).length;
+
 const dayKey = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -33,6 +62,11 @@ export class Acc {
     this.models = new Map();
     this.words = new Map();
     this.slash = new Map();
+    this.formats = Object.fromEntries(Object.keys(FORMATS).map((k) => [k, 0]));
+    this.qc = 0;
+    this.phrases = new Map();
+    this.shortAsk = null;
+    this.boss = null;
     this.repeats = new Map();
     this.tok = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
     this.tokByModel = new Map();
@@ -55,11 +89,11 @@ export class Acc {
   touch(ts, session, project) {
     let s = this.sessions.get(session);
     if (!s) {
-      s = { start: ts, end: ts, last: ts, active: 60e3, prompts: 0, project };
+      s = { start: ts, end: ts, last: ts, times: [ts], prompts: 0, project, opener: null, streak: 0, pending: null };
       this.sessions.set(session, s);
     } else {
-      const gap = ts - s.last;
-      if (gap > 0 && gap < GAP) s.active += gap;
+      // Active time is computed in finish() from sorted timestamps, so file order never matters.
+      s.times.push(ts);
       if (ts > s.last) s.last = ts;
       if (ts < s.start) s.start = ts;
       if (ts > s.end) s.end = ts;
@@ -74,6 +108,7 @@ export class Acc {
     if (!this.ok(ts)) return;
     const s = this.touch(ts, session, project);
     s.prompts++;
+    this.settle(s);
     const c = this.c;
     c.prompts++;
     const d = new Date(ts);
@@ -93,6 +128,29 @@ export class Acc {
     c.promptChars += t.length;
     if (t.length > c.longestPrompt) c.longestPrompt = t.length;
     if (t.length > 3000) return; // pasted logs: counted, not analysed
+    if (!s.opener && t.length >= 12 && !REPEATABLE.test(t)) s.opener = { text: mask(t), ts };
+    const words = wordCount(t);
+    s.pending = words && words <= 8 && !REPEATABLE.test(t) ? { text: mask(t, 80), words, replyWords: 0, ts, project } : null;
+    if (CORRECTION.test(t) || RAGE.test(t)) {
+      s.streak++;
+      if (!this.boss || s.streak > this.boss.count) this.boss = { count: s.streak, ts, project: project || null };
+    } else s.streak = 0;
+    for (const k in FORMATS) if (FORMATS[k].test(t)) this.formats[k]++;
+    if (QC.test(t)) this.qc++;
+    if (t.length < 400 && !REPEATABLE.test(t)) {
+      const ws = (t.toLowerCase().match(WORD) || []).map((w) => w.replace(/[’]/g, "'"));
+      const seen = new Set();
+      for (let n = 2; n <= 3; n++)
+        for (let i = 0; i + n <= ws.length; i++) {
+          const g = ws.slice(i, i + n);
+          if (!g.some((w) => w.length >= 4 && !STOP.has(w))) continue;
+          const k = g.join(" ");
+          if (seen.has(k)) continue;
+          seen.add(k);
+          this.phrases.set(k, (this.phrases.get(k) || 0) + 1);
+        }
+      if (this.phrases.size > 80000) this.prune(this.phrases, 30000);
+    }
     if (POLITE.test(t)) c.polite++;
     if (SORRY.test(t)) c.sorry++;
     if (RAGE.test(t)) c.rage++;
@@ -135,6 +193,8 @@ export class Acc {
     if (model) this.models.set(model, (this.models.get(model) || 0) + 1);
     if (text) {
       this.c.replyChars += text.length;
+      const s = this.sessions.get(session);
+      if (s?.pending) s.pending.replyWords += wordCount(text);
       const m = text.match(ABS_RIGHT);
       if (m) this.c.absolutelyRight += m.length;
     }
@@ -159,6 +219,15 @@ export class Acc {
     if (estimated) this.estimatedTokens = true;
   }
 
+  // Closes the "short ask, long answer" candidate of a session.
+  settle(s) {
+    const p = s.pending;
+    s.pending = null;
+    if (!p || p.replyWords < 150) return;
+    const ratio = p.replyWords / p.words;
+    if (!this.shortAsk || ratio > this.shortAsk.ratio) this.shortAsk = { text: p.text, words: p.words, replyWords: p.replyWords, ratio, ts: p.ts, project: p.project || null };
+  }
+
   prune(map, keep) {
     const top = [...map].sort((a, b) => b[1] - a[1]).slice(0, keep);
     map.clear();
@@ -169,9 +238,19 @@ export class Acc {
     if (!this.c.prompts && !this.c.replies) return null;
     const top = (map, n, f = (v) => v) =>
       [...map].map(([name, v]) => ({ name, count: f(v) })).sort((a, b) => b.count - a.count).slice(0, n);
-    let longest = null;
+    let longest = null, portal = null;
     let activeMs = 0;
+    const starts = new Map();
     for (const s of this.sessions.values()) {
+      if (s.times) {
+        const ts = s.times.sort((a, b) => a - b);
+        s.active = 60e3;
+        for (let i = 1; i < ts.length; i++) { const gap = ts[i] - ts[i - 1]; if (gap < GAP) s.active += gap; }
+        s.times = null;
+      }
+      this.settle(s);
+      if (s.opener && s.prompts >= 5 && (!portal || s.prompts > portal.prompts)) portal = { text: s.opener.text, prompts: s.prompts, ts: s.opener.ts, project: s.project || null };
+      if (s.project) (starts.get(s.project) || starts.set(s.project, []).get(s.project)).push(s.start);
       activeMs += s.active;
       if (!longest || s.active > longest.active) longest = s;
     }
@@ -179,6 +258,21 @@ export class Acc {
     for (const s of this.sessions.values()) {
       if (s.project) minutesByProject.set(s.project, (minutesByProject.get(s.project) || 0) + s.active / 60e3);
     }
+    let season = null;
+    for (const [project, list] of starts) {
+      list.sort((a, b) => a - b);
+      for (let i = 1; i < list.length; i++) {
+        const gap = (list[i] - list[i - 1]) / DAY;
+        if (gap >= 45 && (!season || gap > season.days)) season = { project, paused: list[i - 1], resumed: list[i], days: Math.round(gap) };
+      }
+    }
+    const phrases = [...this.phrases].filter(([, n]) => n >= 5).map(([name, n]) => ({ name, count: n, score: n * (name.split(" ").length === 3 ? 1.4 : 1) }));
+    const phraseTop = phrases.sort((a, b) => b.score - a.score).reduce((kept, p) => {
+      const w = new Set(p.name.split(" "));
+      const clash = (q) => q.name.split(" ").some((x) => w.has(x) && x.length >= 4 && !STOP.has(x)) || Math.abs(q.count - p.count) <= q.count * 0.05;
+      if (!kept.some(clash) && kept.length < 3) kept.push(p);
+      return kept;
+    }, []).map(({ name, count }) => ({ name, count }));
     const tokTotal = this.tok.input + this.tok.output + this.tok.cacheRead + this.tok.cacheWrite;
     const models = [...this.tokByModel]
       .map(([name, t]) => ({ name, tokens: t.input + t.output + t.cacheRead + t.cacheWrite, replies: this.models.get(name) || 0 }))
@@ -207,6 +301,11 @@ export class Acc {
       slash: top(this.slash, 3),
       repeats: top(this.repeats, 3),
       words: top(this.words, 30),
+      portal,
+      boss: this.boss && this.boss.count >= 3 ? this.boss : null,
+      shortAsk: this.shortAsk,
+      season,
+      style: { formats: { ...this.formats }, qc: this.qc, phrases: phraseTop },
       longestSession: longest && {
         minutes: Math.round(longest.active / 60e3),
         project: longest.project || null,

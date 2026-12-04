@@ -91,6 +91,16 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 .list .t { font: 750 16px/1.15 var(--round); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list .v { font: 700 13px/1 var(--round); opacity: .75; font-variant-numeric: tabular-nums; }
 body.hide-names .name { filter: blur(7px); }
+.drop-mode #srcSeg, .drop-mode #eye, .drop-mode #pause, .drop-mode .nav { display: none; }
+.drop { transition: box-shadow .2s; }
+.drop.over { box-shadow: inset 0 0 0 4px #ffd36b; }
+.steps { margin: 14px 0 4px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.35; opacity: .9; }
+.steps b { font-weight: 800; }
+.meter { height: 8px; margin-top: 16px; border-radius: 99px; background: #ffffff22; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd36b, #ff8fa3); transition: width .2s; }
+label.cta { cursor: pointer; }
+a.cta { text-decoration: none; display: inline-flex; align-items: center; }
+.quote { margin: 6px 0 14px; font: 800 clamp(22px, 7.4cqi, 34px)/1.18 var(--round); letter-spacing: -.01em; text-wrap: balance; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .chip { padding: 8px 13px; border-radius: 999px; background: #ffffff22; font: 700 14px/1 var(--round); }
@@ -246,7 +256,7 @@ body.hide-names .name { filter: blur(7px); }
 .still .months i { animation: none !important; transform: none !important; }
 .still .astro .root { animation: none !important; opacity: 1 !important; transform: none !important; }
 .still .confetti { display: none; }
-@media (max-width: 560px) { .mascot { bottom: 70px; } .say { bottom: 150px; } .slide { padding-bottom: 200px; } .slide.full { padding-bottom: 80px; } }
+@media (max-width: 560px) { .mascot { bottom: 92px; } .say { bottom: 172px; } .slide { padding-bottom: 200px; } .slide.full { padding-bottom: 80px; } }
 </style>
 </head>
 <body>
@@ -275,7 +285,8 @@ body.hide-names .name { filter: blur(7px); }
 <div class="toast" id="toast"></div>
 
 <script>
-const WRAP = {"repo":"Andreas97401/astro-wrapup","year":2026,"lang":"fr","source":"both","sources":{"claude":{"label":"Claude","first":1767929607865.4966,"last":1796197270784.5706,"sessions":416,"activeMinutes":10929,"counts":{"prompts":2985,"replies":2985,"toolCalls":11924,"promptChars":94076,"replyChars":15818,"polite":503,"sorry":243,"rage":241,"caps":0,"questions":239,"interrupts":54,"absolutelyRight":47,"afterMidnight":335,"weekend":590,"compactions":29,"agents":567,"longestPrompt":48,"automated":0},"tokens":{"input":119400,"output":6445810.928616906,"cacheRead":251704078.87634125,"cacheWrite":14882086.852418259,"total":273151376.6573764,"estimated":false},"costUSD":213.36,"daily":{"2026-09-12":7,"2026-06-05":33,"2026-08-02":29,"2026-03-22":25,"2026-10-10":6,"2026-09-02":6,"2026-09-03":8,"2026-03-27":17,"2026-03-28":6,"2026-03-11":34,"2026-03-12":29,"2026-06-22":35,"2026-03-31":9,"2026-08-03":79,"2026-07-16":11,"2026-06-24":15,"2026-05-28":29,"2026-09-01":41,"2026-05-08":16,"2026-05-09":5,"2026-01-12":19,"2026-09-19":37,"2026-12-01":11,"2026-03-15":34,"2026-11-07":10,"2026-08-13":10,"2026-11-17":49,"2026-05-13":16,"2026-10-19":19,"2026-10-20":3,"2026-07-08":11,"2026-10-07":64,"2026-02-23":21,"2026-05-07":47,"2026-03-24":59,"2026-09-20":13,"2026-05-01":41,"2026-10-18":3,"2026-09-04":13,"2026-10-25":14,"2026-11-15":7,"2026-02-16":35,"2026-02-17":38,"2026-02-24":15,"2026-04-04":5,"2026-09-06":10,"2026-09-07":42,"2026-11-27":19,"2026-04-06":3,"2026-09-25":16,"2026-02-08":4,"2026-01-09":17,"2026-03-09":8,"2026-04-02":9,"2026-03-04":21,"2026-01-11":14,"2026-06-02":7,"2026-02-01":13,"2026-04-05":31,"2026-08-25":4,"2026-11-21":9,"2026-01-16":19,"2026-01-18":10,"2026-05-23":16,"2026-04-20":37,"2026-11-30":20,"2026-05-17":39,"2026-07-27":18,"2026-02-20":5,"2026-03-13":5,"2026-08-18":9,"2026-01-21":8,"2026-10-31":17,"2026-07-25":9,"2026-08-15":12,"2026-06-15":42,"2026-03-16":20,"2026-02-13":7,"2026-04-01":25,"2026-07-09":10,"2026-04-30":19,"2026-06-10":30,"2026-05-22":18,"2026-01-15":7,"2026-01-19":63,"2026-01-23":7,"2026-11-05":17,"2026-05-20":8,"2026-02-28":12,"2026-03-25":12,"2026-10-06":36,"2026-04-27":26,"2026-08-12":26,"2026-01-26":34,"2026-10-14":19,"2026-10-15":2,"2026-01-27":18,"2026-01-28":4,"2026-08-27":50,"2026-08-26":27,"2026-05-12":17,"2026-11-16":24,"2026-08-29":5,"2026-03-08":22,"2026-01-14":13,"2026-05-14":6,"2026-05-15":8,"2026-09-16":24,"2026-02-21":26,"2026-03-05":22,"2026-06-04":20,"2026-11-24":17,"2026-11-09":22,"2026-09-24":17,"2026-11-18":8,"2026-06-17":44,"2026-06-18":3,"2026-03-29":15,"2026-02-06":22,"2026-08-20":14,"2026-07-04":24,"2026-06-28":19,"2026-06-27":7,"2026-05-05":16,"2026-05-26":11,"2026-05-19":10,"2026-05-11":4,"2026-03-07":9,"2026-07-21":11,"2026-03-20":6,"2026-08-09":15,"2026-08-07":25,"2026-08-11":22,"2026-08-21":6,"2026-05-04":20,"2026-07-05":13,"2026-06-30":18,"2026-02-26":26,"2026-11-19":10,"2026-06-25":6,"2026-10-01":14,"2026-02-09":10,"2026-07-07":16,"2026-11-06":26,"2026-07-01":27,"2026-10-23":4,"2026-06-09":10,"2026-11-28":8,"2026-08-31":19,"2026-09-22":31,"2026-06-21":17,"2026-12-02":19,"2026-05-25":21,"2026-10-08":8,"2026-04-15":23,"2026-04-28":14,"2026-04-29":1,"2026-04-25":5,"2026-01-20":21,"2026-02-04":5,"2026-04-21":5,"2026-11-22":8,"2026-10-13":22},"hours":[233,102,0,0,0,0,0,0,0,93,140,228,250,223,167,210,234,197,236,61,0,195,228,188],"weekdays":[355,641,540,490,394,330,235],"projects":[{"name":"saas-dashboard","prompts":1305,"sessions":179,"minutes":4823},{"name":"mobile-app","prompts":486,"sessions":69,"minutes":1790},{"name":"portfolio","prompts":484,"sessions":69,"minutes":1709},{"name":"invoice-bot","prompts":427,"sessions":59,"minutes":1557},{"name":"dotfiles","prompts":283,"sessions":40,"minutes":1050}],"tools":[{"name":"Bash","count":4486},{"name":"Edit","count":2958},{"name":"Read","count":2529},{"name":"Grep","count":1058},{"name":"Agent","count":567},{"name":"WebSearch","count":326}],"models":[{"name":"claude-opus-5-5","tokens":184578487.14560148,"replies":2027},{"name":"claude-sonnet-5-5","tokens":88572889.51177464,"replies":958}],"slash":[],"repeats":[{"name":"go","count":261},{"name":"continue","count":231}],"words":[{"name":"migration","count":271},{"name":"invoices","count":271},{"name":"table","count":271},{"name":"write","count":265},{"name":"readme","count":265},{"name":"plain","count":265},{"name":"english","count":265},{"name":"explain","count":259},{"name":"regex","count":259},{"name":"five","count":259},{"name":"dark","count":254},{"name":"mode","count":254},{"name":"failing","count":249},{"name":"test","count":249},{"name":"checkout","count":249},{"name":"flow","count":249},{"name":"landing","count":245},{"name":"page","count":245},{"name":"feel","count":245},{"name":"less","count":245},{"name":"generic","count":245},{"name":"sorry","count":243},{"name":"meant","count":243},{"name":"mobile","count":243},{"name":"layout","count":243},{"name":"deploy","count":241},{"name":"check","count":241},{"name":"logs","count":241},{"name":"build","count":239},{"name":"break","count":239}],"longestSession":{"minutes":55,"project":"saas-dashboard","date":1789803777214.467,"prompts":11}},"gpt":{"label":"GPT","first":1768557799798.8657,"last":1795532644448.6787,"sessions":144,"activeMinutes":3635,"counts":{"prompts":1006,"replies":1006,"toolCalls":3966,"promptChars":31916,"replyChars":5353,"polite":159,"sorry":82,"rage":102,"caps":0,"questions":78,"interrupts":14,"absolutelyRight":17,"afterMidnight":87,"weekend":238,"compactions":5,"agents":0,"longestPrompt":48,"automated":0},"tokens":{"input":40240,"output":2164110.8749331674,"cacheRead":86871126.9557778,"cacheWrite":5158644.028287847,"total":94234121.8589988,"estimated":false},"costUSD":0,"daily":{"2026-09-17":19,"2026-03-20":6,"2026-06-01":17,"2026-01-24":24,"2026-06-05":11,"2026-08-23":19,"2026-02-11":13,"2026-05-07":7,"2026-05-08":9,"2026-11-02":12,"2026-10-09":20,"2026-05-25":17,"2026-07-10":25,"2026-07-11":4,"2026-08-08":10,"2026-09-03":14,"2026-01-23":7,"2026-05-14":22,"2026-02-09":10,"2026-04-04":14,"2026-08-20":10,"2026-09-10":18,"2026-04-17":14,"2026-06-21":7,"2026-09-02":21,"2026-02-17":38,"2026-01-16":9,"2026-03-18":23,"2026-07-04":5,"2026-10-21":22,"2026-07-09":20,"2026-06-23":19,"2026-02-12":24,"2026-09-12":21,"2026-11-24":6,"2026-02-07":14,"2026-04-22":12,"2026-04-23":4,"2026-10-02":15,"2026-02-18":1,"2026-04-16":23,"2026-06-27":8,"2026-04-01":13,"2026-04-27":19,"2026-01-19":27,"2026-04-24":16,"2026-03-08":30,"2026-10-30":16,"2026-08-01":11,"2026-04-21":22,"2026-10-18":6,"2026-07-21":7,"2026-03-10":13,"2026-06-28":16,"2026-03-17":11,"2026-06-29":6,"2026-07-07":18,"2026-02-02":23,"2026-06-15":11,"2026-08-06":8,"2026-09-16":10,"2026-11-19":8,"2026-11-07":18,"2026-11-17":10,"2026-09-21":16,"2026-02-01":17,"2026-09-13":14,"2026-06-10":11,"2026-08-17":15},"hours":[72,15,0,0,0,0,0,0,0,38,54,69,110,57,72,73,67,70,86,19,0,38,95,71],"weekdays":[109,173,144,126,177,148,129],"projects":[{"name":"data-scripts","prompts":506,"sessions":71,"minutes":1861},{"name":"portfolio","prompts":280,"sessions":40,"minutes":1013},{"name":"side-quest","prompts":220,"sessions":33,"minutes":761}],"tools":[{"name":"shell","count":2336},{"name":"apply_patch","count":1371},{"name":"web_search","count":259}],"models":[{"name":"gpt-6.2-mini","tokens":48316963.143396206,"replies":517},{"name":"gpt-6.2","tokens":45917158.71560268,"replies":489}],"slash":[],"repeats":[{"name":"continue","count":93},{"name":"go","count":77}],"words":[{"name":"deploy","count":102},{"name":"check","count":102},{"name":"logs","count":102},{"name":"write","count":95},{"name":"readme","count":95},{"name":"plain","count":95},{"name":"english","count":95},{"name":"continue","count":93},{"name":"landing","count":87},{"name":"page","count":87},{"name":"feel","count":87},{"name":"less","count":87},{"name":"generic","count":87},{"name":"refactor","count":84},{"name":"component","count":84},{"name":"long","count":84},{"name":"explain","count":84},{"name":"regex","count":84},{"name":"five","count":84},{"name":"failing","count":83},{"name":"test","count":83},{"name":"checkout","count":83},{"name":"flow","count":83},{"name":"sorry","count":82},{"name":"meant","count":82},{"name":"mobile","count":82},{"name":"layout","count":82},{"name":"build","count":78},{"name":"break","count":78},{"name":"node","count":78}],"longestSession":{"minutes":53,"project":"data-scripts","date":1783660402038.5535,"prompts":11}}},"generated":1796367837715,"hideNames":false};
+let WRAP = null;
+const REPO = "Andreas97401/astro-wrapup";
 
 /* ---------- Words ---------- */
 const T = {
@@ -319,6 +330,31 @@ const T = {
     streakSub: (a, b) => `from ${a} to ${b}. Your longest run without a day off.`,
     weekend: (p) => `<b>${p}%</b> of it happened on weekends.`,
     calSay: "Some people call that a habit.",
+    introShort: (who) => `Your last month with ${who}, wrapped.`,
+    shortNote: (n) => `Claude Code only kept your last ${n} days, so this is the story of that month. For a full year next time: "cleanupPeriodDays": 400 in ~/.claude/settings.json.`,
+    savedPlan: (plan, paid, times) => `With ${plan} (about ${paid} over the period), your subscription paid for itself ${times} times.`,
+    savedNone: "At this pace, the Pro plan covers you easily.",
+    record: (m, x) => `Record month: ${m}, ${x}x your usual pace.`,
+    portalKick: "The prompt that opened the portal",
+    portalSub: (n, d) => `${n} prompts later, you were still on it. That was ${d}.`,
+    portalSay: "I remember it like it was yesterday.",
+    shortKick: "A few words asked, an essay received",
+    shortSub: (w, r) => `${w} words from you. ${r} words back.`,
+    shortSay: "I may have gone a bit far.",
+    seasonKick: "Season 2",
+    seasonSub: (a, b, n) => `Paused on ${a}. Picked up on ${b}, ${n} days later. Renewed for a second season.`,
+    seasonSay: "Nobody gets cancelled here.",
+    styleKick: "Your style",
+    styleTitle: "How you talk to your AI.",
+    fmtNames: { table: "a table", list: "a list", json: "JSON", summary: "a summary", steps: "step by step", short: "short answers" },
+    styleFormat: (f, n) => `Favourite format: ${f}. Asked ${n} times.`,
+    styleQc: (p) => `${p}% of your prompts ask to test, check or review. You don't trust the first draft. Fair.`,
+    styleTic: (ph, n) => `Phrase of the year: "${ph}" (${n} times).`,
+    styleSay: "Noted. Framed. On the wall.",
+    bossKick: "Final boss: \"no, start over\"",
+    bossUnit: "corrections in a row",
+    bossSub: (d) => `Your longest standoff, on ${d}. You did not let it go.`,
+    bossSay: "I dodged. Then I dodged again.",
     projKick: "Your top projects",
     projSub: "Where most of your prompts went.",
     prompts: "prompts", hrs: "h",
@@ -370,7 +406,16 @@ const T = {
     shareKick: "Your year, one card",
     shareTitle: (y, who) => `My ${y} with ${who}`,
     sPrompts: "prompts", sHours: "hours", sTokens: "tokens", sStreak: "day streak", sPeak: "peak hour", sTool: "top tool",
-    save: "Save image", copy: "Copy", replay: "Replay",
+    q: (x) => `“${x}”`,
+    dropTitle: "Drop your AI history here.",
+    dropSub: "Your files are read inside this page. Nothing is uploaded, ever.",
+    dropSteps: ["<b>Claude Code</b>: the folder ~/.claude/projects (Finder: Cmd+Shift+G, paste the path)", "<b>Codex</b>: the folder ~/.codex/sessions", "<b>ChatGPT</b>: your export zip (Settings, Data controls, Export)"],
+    pickFolder: "Choose a folder", pickFiles: "Choose files", seeDemo: "See the demo",
+    dropPrivacy: "Prefer the terminal? npx github:Andreas97401/astro-wrapup",
+    dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
+    dropNone: "No Claude Code, Codex or ChatGPT history found in these files.", allTime: "all time",
+    save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
+    recording: "Recording your video (about 20 s). Keep this tab open.", videoSaved: "Video saved", noVideo: "Video export is not supported in this browser",
     saved: "Image saved", copied: "Copied to clipboard",
     shareSay: "Post it. I want to be famous.",
     noData: "No logs found for this source.",
@@ -416,6 +461,31 @@ const T = {
     streakSub: (a, b) => `du ${a} au ${b}. Ta plus longue série sans un jour de pause.`,
     weekend: (p) => `<b>${p} %</b> le week-end.`,
     calSay: "Certains appellent ça une habitude.",
+    introShort: (who) => `Ton dernier mois avec ${who}, en résumé.`,
+    shortNote: (n) => `Claude Code n'a gardé que tes ${n} derniers jours : voici l'histoire de ce mois-là. Pour une vraie année la prochaine fois : "cleanupPeriodDays": 400 dans ~/.claude/settings.json.`,
+    savedPlan: (plan, paid, times) => `Avec ${plan} (environ ${paid} sur la période), ton abonnement s'est remboursé ${times} fois.`,
+    savedNone: "À ce rythme, le forfait Pro te suffit largement.",
+    record: (m, x) => `Mois record : ${m}, ${x} fois ton rythme habituel.`,
+    portalKick: "Le prompt qui a ouvert le portail",
+    portalSub: (n, d) => `${n} prompts plus tard, vous étiez encore dessus. C'était le ${d}.`,
+    portalSay: "Je m'en souviens comme si c'était hier.",
+    shortKick: "Quelques mots demandés, un mémoire reçu",
+    shortSub: (w, r) => `${w} mots de ta part. ${r} mots en retour.`,
+    shortSay: "J'ai peut-être un peu trop développé.",
+    seasonKick: "La saison 2",
+    seasonSub: (a, b, n) => `Mis en pause le ${a}. Repris le ${b}, ${n} jours plus tard. Renouvelé pour une saison 2.`,
+    seasonSay: "Ici, personne n'est annulé.",
+    styleKick: "Ton style",
+    styleTitle: "Comment tu parles à ton IA.",
+    fmtNames: { table: "un tableau", list: "une liste", json: "du JSON", summary: "un résumé", steps: "étape par étape", short: "des réponses courtes" },
+    styleFormat: (f, n) => `Ton format préféré : ${f}. Demandé ${n} fois.`,
+    styleQc: (p) => `${p} % de tes prompts demandent de tester, vérifier ou relire. Tu ne fais pas confiance au premier jet. Et tu as raison.`,
+    styleTic: (ph, n) => `Ta formule de l'année : « ${ph} » (${n} fois).`,
+    styleSay: "Noté. Encadré. Accroché au mur.",
+    bossKick: "Boss final : « non, recommence »",
+    bossUnit: "corrections d'affilée",
+    bossSub: (d) => `Ton plus long bras de fer, le ${d}. Tu n'as rien lâché.`,
+    bossSay: "J'ai esquivé. Puis encore esquivé.",
     projKick: "Tes projets phares",
     projSub: "Là où sont partis la plupart de tes prompts.",
     prompts: "prompts", hrs: "h",
@@ -467,7 +537,16 @@ const T = {
     shareKick: "Ton année, en une carte",
     shareTitle: (y, who) => `Mon ${y} avec ${who}`,
     sPrompts: "prompts", sHours: "heures", sTokens: "tokens", sStreak: "jours d'affilée", sPeak: "heure de pointe", sTool: "outil n°1",
-    save: "Enregistrer l'image", copy: "Copier", replay: "Revoir",
+    q: (x) => `« ${x} »`,
+    dropTitle: "Glisse ton historique IA ici.",
+    dropSub: "Tes fichiers sont lus dans cette page. Rien n'est envoyé, jamais.",
+    dropSteps: ["<b>Claude Code</b> : le dossier ~/.claude/projects (Finder : Cmd+Maj+G, colle le chemin)", "<b>Codex</b> : le dossier ~/.codex/sessions", "<b>ChatGPT</b> : le zip de ton export (Réglages, Gestion des données, Exporter)"],
+    pickFolder: "Choisir un dossier", pickFiles: "Choisir des fichiers", seeDemo: "Voir la démo",
+    dropPrivacy: "Plutôt terminal ? npx github:Andreas97401/astro-wrapup",
+    dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
+    dropNone: "Aucun historique Claude Code, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
+    save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
+    recording: "Enregistrement de la vidéo (20 s environ). Garde cet onglet ouvert.", videoSaved: "Vidéo enregistrée", noVideo: "Ce navigateur ne sait pas exporter la vidéo",
     saved: "Image enregistrée", copied: "Copiée dans le presse-papiers",
     shareSay: "Publie-la. Je veux être célèbre.",
     noData: "Aucun log trouvé pour cette source.",
@@ -557,7 +636,7 @@ function confetti(slide) {
 }
 
 /* ---------- Helpers ---------- */
-let lang = (WRAP.lang || (navigator.language || "en").slice(0, 2)) === "fr" ? "fr" : "en";
+let lang = ((WRAP && WRAP.lang) || (navigator.language || "en").slice(0, 2)) === "fr" ? "fr" : "en";
 const t = () => T[lang];
 const nf = (n, o = {}) => new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US", o).format(n);
 const compact = (n) => nf(n, { notation: "compact", maximumFractionDigits: n >= 1e9 ? 2 : 1 });
@@ -566,6 +645,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const dfmt = (d, o = { day: "numeric", month: "long" }) => new Date(d).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", o);
 const hourLabel = (h) => (lang === "fr" ? `${h} h` : h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 pm" : `${h - 12} pm`);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
+// Pure maths behind the slides: merging Claude and GPT, streaks, persona, coverage, savings.
+// Imported by the tests, and inlined into the page by render.mjs (the "export " words are stripped).
+const DAY = 864e5;
+const PLANS = [["Max 20x", 200], ["Max 5x", 100], ["Pro", 20]]; // USD per month, public list prices
 const keyToDate = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
 
 function mergeTop(a = [], b = [], key = "count") {
@@ -578,6 +661,9 @@ function mergeTop(a = [], b = [], key = "count") {
   }
   return [...m.values()].sort((p, q) => q[key] - p[key]);
 }
+
+const best = (a, b, f) => (!a ? b : !b ? a : f(a) >= f(b) ? a : b);
+
 function merge(a, b) {
   if (!a) return b;
   if (!b) return a;
@@ -588,6 +674,11 @@ function merge(a, b) {
   const tok = {};
   for (const k of ["input", "output", "cacheRead", "cacheWrite", "total"]) tok[k] = a.tokens[k] + b.tokens[k];
   tok.estimated = a.tokens.estimated || b.tokens.estimated;
+  const sa = a.style, sb = b.style;
+  const style = sa && sb ? {
+    formats: Object.fromEntries(Object.keys({ ...sa.formats, ...sb.formats }).map((k) => [k, (sa.formats[k] || 0) + (sb.formats[k] || 0)])),
+    qc: sa.qc + sb.qc, phrases: mergeTop(sa.phrases, sb.phrases).slice(0, 3),
+  } : sa || sb;
   return {
     label: "both", first: Math.min(a.first, b.first), last: Math.max(a.last, b.last),
     sessions: a.sessions + b.sessions, activeMinutes: a.activeMinutes + b.activeMinutes, counts, tokens: tok,
@@ -596,49 +687,77 @@ function merge(a, b) {
     models: [...a.models, ...b.models].sort((p, q) => q.tokens - p.tokens || q.replies - p.replies).slice(0, 5),
     slash: mergeTop(a.slash, b.slash).slice(0, 3), repeats: mergeTop(a.repeats, b.repeats).slice(0, 3), words: mergeTop(a.words, b.words).slice(0, 30),
     longestSession: (a.longestSession?.minutes || 0) >= (b.longestSession?.minutes || 0) ? a.longestSession : b.longestSession,
+    portal: best(a.portal, b.portal, (x) => x.prompts), boss: best(a.boss, b.boss, (x) => x.count),
+    shortAsk: best(a.shortAsk, b.shortAsk, (x) => x.ratio), season: best(a.season, b.season, (x) => x.days), style,
   };
 }
 
-function derive(S) {
+// What the subscription saved you, against the API list price of the same usage.
+function savings(costUSD, days) {
+  if (!(costUSD > 0)) return null;
+  const months = Math.max(1, days / 30.4);
+  for (const [plan, price] of PLANS) {
+    const paid = price * months;
+    if (costUSD > paid * 1.15) return { plan, price, paid: Math.round(paid), saved: Math.round(costUSD - paid), times: Math.round((costUSD / paid) * 10) / 10 };
+  }
+  return { plan: "Pro", price: 20, paid: Math.round(20 * months), saved: 0, times: Math.round((costUSD / (20 * months)) * 10) / 10 };
+}
+
+function derive(S, now = Date.now()) {
   const days = Object.keys(S.daily).sort();
-  let best = { n: 0 }, run = 0, start = null, prev = null;
+  let streak = { n: 0 }, run = 0, start = null, prev = null;
   for (const k of days) {
     const d = keyToDate(k);
-    if (prev && (d - prev) / 864e5 < 1.5) run++;
+    if (prev && (d - prev) / DAY < 1.5) run++;
     else { run = 1; start = d; }
-    if (run > best.n) best = { n: run, from: start, to: d };
+    if (run > streak.n) streak = { n: run, from: start, to: d };
     prev = d;
   }
   const busiest = days.reduce((m, k) => (S.daily[k] > (m?.n || 0) ? { k, n: S.daily[k] } : m), null);
   const months = Array(12).fill(0);
   for (const k of days) months[keyToDate(k).getMonth()] += S.daily[k];
+  const active = months.map((v, i) => [v, i]).filter(([v]) => v > 0);
+  let record = null;
+  if (active.length >= 3) {
+    const [top, i] = active.reduce((m, x) => (x[0] > m[0] ? x : m));
+    const others = active.filter(([, j]) => j !== i), avg = others.reduce((x, [v]) => x + v, 0) / others.length;
+    record = { month: i, prompts: top, times: Math.round((top / Math.max(1, avg)) * 10) / 10 };
+  }
+  const spanDays = Math.max(1, Math.round((S.last - S.first) / DAY) + 1);
+  const coverage = { days: spanDays, from: S.first, to: S.last, short: spanDays <= 40 && now - S.first < 45 * DAY };
   const P = Math.max(1, S.counts.prompts);
   const share = (from, to) => { let s = 0; for (let h = from; h !== to; h = (h + 1) % 24) s += S.hours[h]; return s / P; };
   const peak = S.hours.indexOf(Math.max(...S.hours));
-  const nightS = share(22, 5), earlyS = share(5, 9), lunchS = share(12, 14), eveningS = share(18, 22);
-  const clock = nightS > 0.25 ? "night" : earlyS > 0.22 ? "early" : peak >= 18 && peak < 22 ? "evening" : peak >= 12 && peak < 14 && lunchS > .2 ? "lunch" : "office";
-  const avg = S.counts.promptChars / P;
+  const nightS = share(22, 5), earlyS = share(5, 9), lunchS = share(12, 14);
+  const clock = nightS > 0.25 ? "night" : earlyS > 0.22 ? "early" : peak >= 18 && peak < 22 ? "evening" : peak >= 12 && peak < 14 && lunchS > 0.2 ? "lunch" : "office";
+  const avgChars = S.counts.promptChars / P;
   const scores = {
     conductor: (S.counts.agents / P) * 3,
-    delegator: (S.counts.toolCalls / P) / 20,
+    delegator: S.counts.toolCalls / P / 20,
     director: (S.counts.interrupts / P) * 15,
     diplomat: (S.counts.polite / P) * 4,
     night: nightS * 2.5,
     early: earlyS * 2.6,
-    novelist: avg > 400 ? avg / 1000 : 0,
-    sprinter: avg < 90 ? (90 - avg) / 90 : 0,
-    machine: best.n / 40,
+    novelist: avgChars > 400 ? avgChars / 1000 : 0,
+    sprinter: avgChars < 90 ? (90 - avgChars) / 90 : 0,
+    machine: streak.n / 40,
     weekend: (S.counts.weekend / P) * 2,
     builder: 0.35,
   };
   const ranked = Object.entries(scores).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+  const fm = S.style?.formats || {};
+  const format = Object.entries(fm).sort((x, y) => y[1] - x[1])[0];
   return {
-    activeDays: days.length, streak: best, busiest, months, peak, clock, ranked, persona: ranked[0],
+    activeDays: days.length, streak, busiest, months, record, coverage, peak, clock, ranked, persona: ranked[0],
     hours: S.activeMinutes / 60, weekendPct: Math.round((S.counts.weekend / P) * 100),
     novels: Math.max(1, Math.round((S.tokens.output * 0.75) / 90000)),
     ratio: Math.max(1, Math.round(S.tokens.output / Math.max(1, S.counts.promptChars / 4))),
+    savings: savings(S.costUSD, spanDays),
+    format: format && format[1] >= 3 ? { name: format[0], count: format[1] } : null,
+    qcPct: S.style ? Math.round((S.style.qc / P) * 100) : 0,
   };
 }
+
 
 /* ---------- Slides ---------- */
 function who(src) { return src === "both" ? `Claude ${t().and} GPT` : t()[src]; }
@@ -652,13 +771,15 @@ function slidesFor(src) {
   const add = (bg, mood, html, say, opts = {}) => out.push({ bg, mood, html, say, ...opts });
   const name = who(src);
 
-  const keepNote = src !== "gpt" && C && C.first > new Date(WRAP.year, 0, 20).getTime() && WRAP.year === new Date(C.last).getFullYear()
+  const short = D.coverage.short && src !== "gpt";
+  const keepNote = short ? `<p class="small in" style="margin-top:14px">${esc(L.shortNote(D.coverage.days))}</p>`
+    : src !== "gpt" && C && C.first > new Date(WRAP.year, 0, 20).getTime() && WRAP.year === new Date(C.last).getFullYear()
     ? `<p class="small in" style="margin-top:14px">${L.keepNote(dfmt(C.first))}</p>` : "";
   add("bg-night", "wave excited", `
     <div class="grow"></div>
     <div class="mascot center lg in">${astro("wave excited")}</div>
     <p class="kicker in" style="margin-top:18px">${L.introHello}</p>
-    <h1 class="in">${L.introTitle(WRAP.year, name)}</h1>
+    <h1 class="in">${short ? L.introShort(name) : L.introTitle(WRAP.year, name)}</h1>
     <p class="sub in">${L.introSub}</p>${keepNote}<div class="grow"></div>`, "", { noMascot: true });
 
   if (src === "both") {
@@ -687,6 +808,14 @@ function slidesFor(src) {
     <div class="big in" data-count="${S.counts.prompts}">${nf(S.counts.prompts)}</div>
     <p class="sub in">${L.convSub(nf(S.sessions), nf(D.activeDays))}</p>`, L.convSay(S.counts.prompts));
 
+  if (S.portal?.text) {
+    add("bg-plum", "excited", `
+      <p class="kicker in">${L.portalKick}</p>
+      <blockquote class="quote in name">${L.q(esc(S.portal.text))}</blockquote>
+      <p class="sub in">${L.portalSub(nf(S.portal.prompts), dfmt(S.portal.ts))}</p>
+      ${S.portal.project ? `<p class="small in name">${esc(S.portal.project)}</p>` : ""}`, L.portalSay);
+  }
+
   const ls = S.longestSession;
   const lh = ls ? (ls.minutes >= 60 ? `${Math.floor(ls.minutes / 60)} h ${String(ls.minutes % 60).padStart(2, "0")}` : `${ls.minutes} min`) : "";
   add("bg-orange", "think", `
@@ -702,6 +831,14 @@ function slidesFor(src) {
     ${S.counts.promptChars ? `<p class="mid in" style="margin-top:22px;font-size:clamp(20px,6.6cqi,28px)">${L.tokRatio(name, nf(D.ratio))}</p>` : ""}
     ${S.tokens.estimated ? `<p class="small in" style="margin-top:12px">${L.tokEst}</p>` : ""}`, L.tokSay);
 
+  if (S.shortAsk?.text) {
+    add("bg-violet", "wow", `
+      <p class="kicker in">${L.shortKick}</p>
+      <blockquote class="quote in name">${L.q(esc(S.shortAsk.text))}</blockquote>
+      <div class="row in"><div class="big" data-count="${S.shortAsk.replyWords}">${nf(S.shortAsk.replyWords)}</div></div>
+      <p class="sub in">${L.shortSub(nf(S.shortAsk.words), nf(S.shortAsk.replyWords))}</p>`, L.shortSay);
+  }
+
   if (src !== "gpt" && C && C.costUSD > 0) {
     const lines = C.models.filter((m) => m.tokens > 0).slice(0, 4);
     add("bg-teal", "wow sweat", `
@@ -709,7 +846,8 @@ function slidesFor(src) {
       <div class="receipt in"><div class="c">ASTRO WRAP-UP · ${WRAP.year}</div><hr>
       ${lines.map((m) => `<div class="l"><span>${esc(m.name.replace(/^claude-/, ""))}</span><span>${compact(m.tokens)} tok</span></div>`).join("")}
       <hr><div class="l tot"><span>${L.recTotal}</span><span>${usd(C.costUSD)}</span></div><hr><div class="c">${L.recThanks}</div></div>
-      <p class="small in" style="margin-top:22px">${L.recFoot}</p>`, L.recSay);
+      ${D.savings ? `<p class="sub in" style="margin-top:18px">${D.savings.saved ? L.savedPlan(D.savings.plan, usd(D.savings.paid), nf(D.savings.times)) : L.savedNone}</p>` : ""}
+      <p class="small in" style="margin-top:14px">${L.recFoot}</p>`, L.recSay);
   }
 
   const max = Math.max(1, ...S.hours);
@@ -733,12 +871,19 @@ function slidesFor(src) {
     <p class="sub in">${D.streak.n > 1 ? L.streakSub(dfmt(D.streak.from), dfmt(D.streak.to)) : ""}</p>
     ${D.busiest ? `<p class="sub in">${L.busiest(dfmt(keyToDate(D.busiest.k)), nf(D.busiest.n))}</p>` : ""}
     <div class="months in">${D.months.map((v, i) => `<div><i class="${i === mtop ? "top" : ""}" style="height:${Math.max(3, (v / mmax) * 100)}%;animation-delay:${i * 40}ms"></i><span>${L.months[i]}</span></div>`).join("")}</div>
-    <p class="sub in">${L.weekend(D.weekendPct)}</p>`, L.calSay);
+    <p class="sub in">${D.record && D.record.times >= 1.3 ? L.record(new Date(2026, D.record.month, 1).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", { month: "long" }), nf(D.record.times)) + " " : ""}${L.weekend(D.weekendPct)}</p>`, L.calSay);
 
   if (S.projects.length) {
     add("bg-sand", "excited", `
       <p class="kicker in">${L.projKick}</p><h1 class="in">${L.projSub}</h1>
       <ol class="list in">${S.projects.map((p, i) => `<li><span class="n">${i + 1}</span><span class="t name">${esc(p.name)}</span><span class="v">${nf(p.prompts)} ${L.prompts}</span></li>`).join("")}</ol>`, L.projSay, { warm: true });
+  }
+
+  if (S.season) {
+    add("bg-teal", "happy", `
+      <p class="kicker in">${L.seasonKick}</p>
+      <div class="big in name" style="font-size:clamp(38px,13cqi,68px);word-break:break-word">${esc(S.season.project)}</div>
+      <p class="sub in">${L.seasonSub(dfmt(S.season.paused), dfmt(S.season.resumed), nf(S.season.days))}</p>`, L.seasonSay);
   }
 
   if (S.tools.length) {
@@ -760,6 +905,22 @@ function slidesFor(src) {
       <div class="chips in">${S.words.slice(0, 14).map((w, i) => `<span class="chip ${i < 1 ? "hot" : ""}" style="font-size:${13 + Math.round((w.count / wmax) * 9)}px">${esc(w.name)}<small>${nf(w.count)}</small></span>`).join("")}</div>
       ${rep && rep.count > 2 ? `<p class="sub in" style="margin-top:20px">${L.repeat(esc(rep.name), nf(rep.count))}</p>` : ""}
       ${sl && sl.count > 2 ? `<p class="sub in">${L.slash(esc(sl.name), nf(sl.count))}</p>` : ""}`, L.wordSay, { warm: true });
+  }
+
+  const tic = S.style?.phrases?.[0];
+  if (D.format || tic || D.qcPct >= 5) {
+    add("bg-plum", "think", `
+      <p class="kicker in">${L.styleKick}</p><h1 class="in" style="font-size:clamp(26px,8.5cqi,38px)">${L.styleTitle}</h1>
+      ${D.format ? `<p class="sub in" style="margin-top:16px">${L.styleFormat(L.fmtNames[D.format.name], nf(D.format.count))}</p>` : ""}
+      ${tic ? `<p class="sub in name">${L.styleTic(esc(tic.name), nf(tic.count))}</p>` : ""}
+      ${D.qcPct >= 5 ? `<p class="sub in">${L.styleQc(nf(D.qcPct))}</p>` : ""}`, L.styleSay);
+  }
+
+  if (S.boss) {
+    add("bg-pink", "dizzy", `
+      <p class="kicker in">${L.bossKick}</p>
+      <div class="row in"><div class="big" data-count="${S.boss.count}">${nf(S.boss.count)}</div><div class="mid" style="opacity:.85">${L.bossUnit}</div></div>
+      <p class="sub in">${L.bossSub(dfmt(S.boss.ts))}</p>`, L.bossSay);
   }
 
   const c = S.counts;
@@ -797,7 +958,7 @@ function shareSlide(s) {
     <div class="row in" style="align-items:center;gap:14px"><div style="width:74px;height:74px;flex:none">${astro("happy")}</div>
       <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
     <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
-    <div class="ctas in"><button class="cta" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
+    <div class="ctas in"><button class="cta" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="video">${L.video}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
     <p class="small foot in" style="margin-top:14px">github.com/${WRAP.repo}</p>`;
 }
 function shareTiles(S, D) {
@@ -812,7 +973,7 @@ function shareTiles(S, D) {
 /* ---------- Player ---------- */
 const $ = (id) => document.getElementById(id);
 const DUR = 7000;
-let src = WRAP.source, deck = [], idx = 0, startedAt = 0, elapsed = 0, paused = false, raf = 0;
+let src = WRAP ? WRAP.source : "both", deck = [], idx = 0, startedAt = 0, elapsed = 0, paused = false, raf = 0;
 
 function available(s) { return s === "both" ? !!(WRAP.sources.claude && WRAP.sources.gpt) : !!WRAP.sources[s]; }
 
@@ -887,17 +1048,24 @@ function countUp(slide) {
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); }
 
 /* ---------- Share image (canvas, 1080x1920) ---------- */
+const STARS = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 2.6, Math.random() * 0.5]);
+function paintBg(x, W, H, c1, c2, c3) {
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const [a, b, r, o] of STARS) { x.fillStyle = `rgba(255,255,255,${o})`; x.beginPath(); x.arc(a * W, b * H, r, 0, 7); x.fill(); }
+}
 async function shareImage() {
-  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D;
   const W = 1080, H = 1920, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
-  const x = cv.getContext("2d");
-  const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#2b1f7a"); g.addColorStop(.55, "#5b33d6"); g.addColorStop(1, "#c25cf2");
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 2.6, 0, 7); x.fill(); }
+  drawCard(cv.getContext("2d"), W, H);
+  return new Promise((r) => cv.toBlob(r, "image/png"));
+}
+function drawCard(x, W, H, bounce = 0) {
+  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D;
+  paintBg(x, W, H, "#2b1f7a", "#5b33d6", "#c25cf2");
   const font = (w, px) => `${w} ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
-  drawAstro(x, W / 2 - 180, 170, 360);
+  drawAstro(x, W / 2 - 180, 170 - bounce, 360);
   x.fillStyle = "#fff"; x.textAlign = "center";
   x.font = font(700, 40); x.globalAlpha = .85; x.fillText(L.shareTitle(WRAP.year, s.name), W / 2, 640); x.globalAlpha = 1;
   x.font = font(850, 96); fitText(x, L.per[D.persona][0], W / 2, 750, W - 140, 96, 850);
@@ -909,7 +1077,81 @@ async function shareImage() {
     x.font = font(600, 34); x.globalAlpha = .8; x.fillText(l, cx + 40, cy + 185); x.globalAlpha = 1;
   });
   x.textAlign = "center"; x.font = font(700, 34); x.globalAlpha = .75; x.fillText(`Astro Wrap-Up · github.com/${WRAP.repo}`, W / 2, H - 90); x.globalAlpha = 1;
-  return new Promise((r) => cv.toBlob(r, "image/png"));
+}
+
+/* ---------- Story video (canvas, 1080x1920, recorded in the browser) ---------- */
+const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+function videoScenes() {
+  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D, hide = document.body.classList.contains("hide-names");
+  const out = [
+    { c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
+    { c: ["#3b1f8f", "#7b3fe4", "#b05cf0"], kick: L.convKick, num: S.counts.prompts, sub: L.prompts },
+    { c: ["#a8341a", "#e5672e", "#f7a14a"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit },
+    { c: ["#123a9c", "#2f6be0", "#62a8ff"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels))) },
+    { c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: L.calKick, num: D.streak.n, sub: L.streak(D.streak.n) },
+  ];
+  if (S.projects[0] && !hide) out.push({ c: ["#7a5a2e", "#c9955a", "#f1d3a6"], kick: L.projKick, text: S.projects[0].name, sub: `${nf(S.projects[0].prompts)} ${L.prompts}` });
+  else if (S.tools[0]) out.push({ c: ["#0d5b52", "#1b9a85", "#45d6b4"], kick: L.toolKick, text: S.tools[0].name, sub: plain(L.toolSub(nf(S.tools[0].count))) });
+  if (S.boss) out.push({ c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: plain(L.bossKick), num: S.boss.count, sub: L.bossUnit });
+  out.push({ c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: L.perKick, text: L.per[D.persona][0], sub: L.per[D.persona][1], confetti: true });
+  return out;
+}
+function wrapLines(x, txt, maxW) {
+  const words = String(txt).split(/\s+/), lines = [];
+  let line = "";
+  for (const w of words) { const tryL = line ? line + " " + w : w; if (x.measureText(tryL).width > maxW && line) { lines.push(line); line = w; } else line = tryL; }
+  if (line) lines.push(line);
+  return lines;
+}
+const ease = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+const CONF = Array.from({ length: 90 }, () => [Math.random(), Math.random() * 0.4, (Math.random() - 0.5) * 0.3, ["#ffd36b", "#ff6b8b", "#7b6cf6", "#3fd6ae", "#fff", "#e07a55"][Math.floor(Math.random() * 6)], Math.random() * 6]);
+function drawScene(x, W, H, sc, p, el) {
+  paintBg(x, W, H, ...sc.c);
+  const font = (w, px) => `${w} ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+  const inP = ease(p / 0.22), out = p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1;
+  x.save(); x.globalAlpha = out; x.translate(0, (1 - inP) * 140);
+  x.fillStyle = "#fff"; x.textAlign = "center";
+  x.font = font(800, 40); x.globalAlpha = out * 0.85; x.fillText(sc.kick.toUpperCase(), W / 2, 560); x.globalAlpha = out;
+  const val = sc.num != null ? nf(Math.round(sc.num * ease(p / 0.6))) : sc.text;
+  const k = 1 + 0.08 * Math.sin(Math.min(1, p / 0.3) * Math.PI);
+  x.save(); x.translate(W / 2, 800); x.scale(k, k); fitText(x, val, 0, 0, W - 120, 230, 850); x.restore();
+  x.font = font(650, 50); x.textAlign = "center";
+  wrapLines(x, sc.sub || "", W - 200).slice(0, 4).forEach((l, i) => x.fillText(l, W / 2, 920 + i * 66));
+  x.restore();
+  const hop = Math.abs(Math.sin(el * 4.2)) * 46;
+  x.globalAlpha = 0.25; x.fillStyle = "#000"; x.beginPath(); x.ellipse(W / 2, 1655, 120 - hop, 16, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+  drawAstro(x, W / 2 - 160, 1330 - hop + (1 - ease(p / 0.3)) * 400, 320);
+  if (sc.confetti) CONF.forEach(([cx, cy, dx, col, r]) => { x.save(); x.fillStyle = col; x.translate((cx + dx * p) * W, (cy + p * 1.2) * H - 200); x.rotate(r + p * 8); x.fillRect(-7, -11, 14, 22); x.restore(); });
+}
+async function recordVideo() {
+  const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  const L = t();
+  if (!mime || !HTMLCanvasElement.prototype.captureStream) return toast(L.noVideo);
+  const W = 1080, H = 1920, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), scenes = videoScenes(), SCENE = 2.4, END = 3.6, total = scenes.length * SCENE + END;
+  const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }), chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const stopped = new Promise((r) => (rec.onstop = r));
+  toast(L.recording);
+  drawScene(x, W, H, scenes[0], 0, 0);
+  rec.start(250);
+  const t0 = performance.now();
+  await new Promise((res) => {
+    const iv = setInterval(() => {
+      const el = (performance.now() - t0) / 1000, i = Math.floor(el / SCENE);
+      if (i < scenes.length) drawScene(x, W, H, scenes[i], (el - i * SCENE) / SCENE, el);
+      else { drawCard(x, W, H, Math.abs(Math.sin(el * 3)) * 24); const f = Math.min(1, (el - scenes.length * SCENE) / 0.4); if (f < 1) { x.fillStyle = `rgba(11,16,38,${1 - f})`; x.fillRect(0, 0, W, H); } }
+      if (el >= total) { clearInterval(iv); res(); }
+    }, 1000 / 30);
+  });
+  rec.stop();
+  await stopped;
+  const blob = new Blob(chunks, { type: mime.split(";")[0] }), u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = `astro-wrapup-${WRAP.year}-${src}.${mime.includes("mp4") ? "mp4" : "webm"}`; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast(L.videoSaved);
+  return { size: blob.size, type: blob.type, seconds: total };
 }
 function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
   let size = px;
@@ -935,6 +1177,7 @@ function drawAstro(x, X, Y, size) {
 }
 async function act(a) {
   if (a === "replay") return go(0);
+  if (a === "video") { setPaused(true); return recordVideo(); }
   const blob = await shareImage();
   if (a === "copy" && navigator.clipboard && window.ClipboardItem) {
     try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); return toast(t().copied); } catch {}
@@ -945,10 +1188,75 @@ async function act(a) {
   toast(t().saved);
 }
 
+/* ---------- Web mode: drop your files, everything parsed in this page ---------- */
+let dropState = {};
+function showDrop(state = dropState) {
+  dropState = state;
+  const L = t();
+  document.body.classList.add("drop-mode");
+  document.documentElement.lang = lang;
+  document.querySelectorAll("#langSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("brandL").innerHTML = `${astro("")}Astro ${L.wrapped}`;
+  $("brandR").textContent = String(new Date().getFullYear());
+  $("progress").innerHTML = "";
+  $("slides").innerHTML = `<section class="slide on full bg-night drop" id="drop">
+    <div class="grow"></div>
+    <div class="mascot center">${astro(state.busy ? "think" : "wave excited")}</div>
+    <h1 style="margin-top:14px;font-size:clamp(30px,10cqi,48px)">${L.dropTitle}</h1>
+    <p class="sub">${L.dropSub}</p>
+    <ol class="steps">${L.dropSteps.map((x) => `<li>${x}</li>`).join("")}</ol>
+    <div class="ctas" ${state.busy ? "hidden" : ""}><label class="cta">${L.pickFolder}<input type="file" id="pickDir" webkitdirectory multiple hidden></label><label class="cta ghost">${L.pickFiles}<input type="file" id="pickFiles" multiple accept=".jsonl,.json,.zip" hidden></label><a class="cta ghost" href="demo.html">${L.seeDemo}</a></div>
+    <div class="meter" ${state.busy ? "" : "hidden"}><i id="meterBar"></i></div>
+    <p class="small" id="dropMsg" style="margin-top:12px">${esc(state.msg || L.dropPrivacy)}</p>
+    <div class="grow"></div></section>`;
+}
+const KEEP = /\.(jsonl|json|zip)$/i;
+async function entriesToFiles(items) {
+  const out = [];
+  const walk = async (entry) => {
+    if (entry.isFile) {
+      const f = await new Promise((r, j) => entry.file(r, j));
+      if (!KEEP.test(f.name)) return;
+      try { Object.defineProperty(f, "webkitRelativePath", { value: entry.fullPath.replace(/^\//, "") }); } catch {}
+      out.push(f);
+    } else if (entry.isDirectory) {
+      const rd = entry.createReader();
+      let batch;
+      do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const e of batch) await walk(e); } while (batch.length);
+    }
+  };
+  for (const it of items) { const e = it.webkitGetAsEntry?.(); if (e) await walk(e); else { const f = it.getAsFile?.(); if (f) out.push(f); } }
+  return out;
+}
+async function ingest(files) {
+  const L = t();
+  files = files.filter((f) => KEEP.test(f.name));
+  if (!files.length) return showDrop({ msg: L.dropNone });
+  showDrop({ busy: true, msg: L.dropReading(files.length) });
+  try {
+    const { wrapFromFiles } = await import("./app/web.mjs");
+    const prog = (d, n) => { const bar = $("meterBar"); if (bar) bar.style.width = `${(d / Math.max(1, n)) * 100}%`; const m = $("dropMsg"); if (m) m.textContent = L.dropReading(n, d); };
+    let year = new Date().getFullYear();
+    let r = await wrapFromFiles(files, { year, onProgress: prog });
+    if (!r.claude && !r.gpt) { r = await wrapFromFiles(files, { all: true, onProgress: prog }); year = L.allTime; }
+    if (!r.claude && !r.gpt) return showDrop({ msg: L.dropNone });
+    WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false };
+    src = WRAP.source; idx = 0;
+    boot();
+  } catch (err) {
+    showDrop({ msg: String(err?.message || err) });
+  }
+}
+document.addEventListener("change", (e) => { if (!WRAP && (e.target.id === "pickDir" || e.target.id === "pickFiles")) ingest([...e.target.files]); });
+document.addEventListener("dragover", (e) => { if (WRAP) return; e.preventDefault(); $("drop")?.classList.add("over"); });
+document.addEventListener("dragleave", (e) => { if (!WRAP && !e.relatedTarget) $("drop")?.classList.remove("over"); });
+document.addEventListener("drop", async (e) => { if (WRAP) return; e.preventDefault(); ingest(await entriesToFiles([...e.dataTransfer.items])); });
+
 /* ---------- Events ---------- */
 document.addEventListener("click", (e) => {
   const mas = e.target.closest(".mascot");
   if (mas) return poke(mas);
+  if (!WRAP) { const lb = e.target.closest("button[data-lang]"); if (lb) { lang = lb.dataset.lang; showDrop(); } return; }
   const b = e.target.closest("button");
   if (b?.dataset.src && !b.disabled) { src = b.dataset.src; idx = 0; build(); }
   else if (b?.dataset.lang) { lang = b.dataset.lang; build(); }
@@ -959,13 +1267,14 @@ document.addEventListener("click", (e) => {
   else if (e.target.id === "prev") go(idx - 1);
 });
 document.addEventListener("keydown", (e) => {
+  if (!WRAP) return;
   if (e.key === "ArrowRight") go(idx + 1);
   else if (e.key === "ArrowLeft") go(idx - 1);
   else if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
 });
 let holdT, held = false, wasPaused = false;
 $("stage").addEventListener("pointerdown", (e) => {
-  if (e.target.closest("button")) return;
+  if (!WRAP || e.target.closest("button")) return;
   held = false; wasPaused = paused;
   holdT = setTimeout(() => { held = true; setPaused(true); }, 260);
 });
@@ -973,15 +1282,20 @@ $("stage").addEventListener("pointerup", () => { clearTimeout(holdT); if (held &
 $("stage").addEventListener("click", (e) => { if (held) { e.stopPropagation(); held = false; } }, true);
 
 const Q = new URLSearchParams(location.search);
-if (Q.get("src")) src = Q.get("src");
 if (Q.get("lang")) lang = Q.get("lang") === "fr" ? "fr" : "en";
-if (!available(src)) src = available("claude") ? "claude" : "gpt";
-if (WRAP.hideNames) { document.body.classList.add("hide-names"); $("eye").setAttribute("aria-pressed", "true"); }
-build();
+function boot() {
+  document.body.classList.remove("drop-mode");
+  if (Q.get("src")) src = Q.get("src");
+  if (!available(src)) src = available("claude") ? "claude" : "gpt";
+  if (WRAP.hideNames) { document.body.classList.add("hide-names"); $("eye").setAttribute("aria-pressed", "true"); }
+  build();
+  if (Q.has("s")) { setPaused(true); if (Q.has("still")) document.body.classList.add("still"); go(+Q.get("s")); }
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+}
 blinkLoop();
 glanceLoop();
-if (Q.has("s")) { setPaused(true); if (Q.has("still")) document.body.classList.add("still"); go(+Q.get("s")); }
-raf = requestAnimationFrame(tick);
+if (WRAP) boot(); else showDrop();
 </script>
 </body>
 </html>

@@ -15,7 +15,9 @@
   "scripts": {
     "start": "node bin/wrapup.mjs",
     "demo": "node bin/wrapup.mjs --demo",
-    "test": "node --test 'test/*.test.mjs'"
+    "test": "node --test 'test/*.test.mjs'",
+    "build:web": "node scripts/build-web.mjs",
+    "build:docs": "node scripts/build-docs.mjs"
   },
   "engines": {
     "node": ">=18"

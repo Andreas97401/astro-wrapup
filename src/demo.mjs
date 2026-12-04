@@ -19,6 +19,8 @@ const PROMPTS = [
   "make the landing page feel less generic",
   "explain this regex like I'm five",
   "sorry, I meant the mobile layout",
+  "summarize the changes in a table",
+  "keep it simple and test it",
 ];
 
 export function demoStats(year, which) {
@@ -57,5 +59,16 @@ export function demoStats(year, which) {
       }
     }
   }
+  // A few moments that make the story slides show up.
+  const at = (daysAgo, h) => new Date(new Date(end - daysAgo * 864e5).setHours(h, 0, 0, 0)).getTime();
+  const p0 = projects[0], s1 = `${which}-short`, s2 = `${which}-boss`;
+  acc.prompt({ ts: at(40, 15), session: s1, project: p0, text: "explain kubernetes quickly" });
+  acc.reply({ ts: at(40, 15) + 60e3, session: s1, project: p0, text: "word ".repeat(which === "claude" ? 1240 : 640) });
+  acc.prompt({ ts: at(40, 15) + 120e3, session: s1, project: p0, text: "ok thanks" });
+  ["the deploy still not working", "no, start over", "still not working", "no, that's wrong", "try again", "wrong file", "still not working"].slice(0, which === "claude" ? 7 : 4)
+    .forEach((text, i) => acc.prompt({ ts: at(61, 22) + i * 180e3, session: s2, project: p0, text }));
+  const side = which === "claude" ? "retro-game" : "old-scripts";
+  acc.prompt({ ts: at(250, 11), session: `${which}-s2a`, project: side, text: "set up the config files" });
+  acc.prompt({ ts: at(25, 11), session: `${which}-s2b`, project: side, text: "back to this, finish the setup" });
   return acc.finish(which === "claude" ? "Claude" : "GPT");
 }

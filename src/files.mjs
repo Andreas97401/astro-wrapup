@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+export { projectName } from "./project.mjs";
 
 export function listFiles(dir, ext) {
   const out = [];
@@ -18,15 +19,4 @@ export function listFiles(dir, ext) {
   };
   walk(dir);
   return out;
-}
-
-// "/Users/me/code/app/.claude/worktrees/x" -> "app"
-export function projectName(cwd) {
-  if (!cwd || typeof cwd !== "string") return null;
-  let p = cwd.replace(/[\\/]+$/, "");
-  const wt = p.search(/[\\/]\.(claude|codex)[\\/]worktrees[\\/]/);
-  if (wt > 0) p = p.slice(0, wt);
-  if (/[\\/](tmp|private[\\/]tmp|var[\\/]folders)[\\/]/.test(p + "/") && !/[\\/]\.claude[\\/]/.test(p)) return "scratch";
-  const base = path.basename(p.replace(/\\/g, "/"));
-  return base || null;
 }
