@@ -139,7 +139,9 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .stat { padding: 13px 14px; border-radius: 18px; background: #ffffff1c; }
 .bg-sand .stat { background: #17122e0d; }
-.stat b { display: block; font: 850 clamp(22px, 7.5cqi, 30px)/1 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat b { display: block; font: 850 clamp(22px, 7.5cqi, 30px)/1 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat b.long { font-size: clamp(15px, 4.6cqi, 19px); line-height: 1.1; }
+.stat { min-width: 0; }
 .stat span { display: block; font-size: 12.5px; opacity: .78; margin-top: 5px; line-height: 1.25; }
 
 /* Receipt */
@@ -274,6 +276,9 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 
 .cta { appearance: none; border: 0; cursor: pointer; padding: 13px 18px; border-radius: 999px; background: #fff; color: var(--ink); font: 800 15px/1 var(--round); position: relative; z-index: 4; }
 .cta.ghost { background: #ffffff22; color: #fff; }
+a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; position: relative; z-index: 4; }
+.cta.rec { display: inline-flex; align-items: center; gap: 8px; opacity: 1; }
+.ring { width: 18px; height: 18px; border-radius: 50%; flex: none; background: conic-gradient(currentColor calc(var(--p) * 360deg), #ffffff40 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px); }
 .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; position: relative; z-index: 4; }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 999px; font: 700 13px var(--round); opacity: 0; transition: .3s; z-index: 10; }
 .toast.on { opacity: 1; transform: translateX(-50%); }
@@ -918,10 +923,10 @@ function shareSlide(s) {
     <p class="kicker in">${L.shareKick}</p>
     <div class="row in" style="align-items:center;gap:14px"><div style="width:74px;height:74px;flex:none">${astro("happy")}</div>
       <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
-    <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b${String(v).length > 11 ? ' class="long"' : ""}>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
     ${WRAP.demo ? `<div class="ctas in"><a class="cta" href="./?lang=${lang}">${L.makeYours}</a></div>` : ""}
     <div class="ctas in"><button class="cta${WRAP.demo ? " ghost" : ""}" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="video">${L.video}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
-    <p class="small foot in" style="margin-top:14px">${SITE}</p>`;
+    <a class="small foot in site" href="https://${SITE}/" target="_blank" rel="noopener">${SITE} ↗</a>`;
 }
 function shareTiles(S, D) {
   const L = t();
@@ -973,7 +978,7 @@ function fitBig(sl) {
     const was = el.textContent;
     if (el.dataset.count) el.textContent = nf(+el.dataset.count);
     let fs = parseFloat(getComputedStyle(el).fontSize);
-    while (el.getBoundingClientRect().right > edge && fs > 26) el.style.fontSize = (fs -= 3) + "px";
+    while ((el.getBoundingClientRect().right > edge || el.offsetHeight > fs * 2.3) && fs > 26) el.style.fontSize = (fs -= 3) + "px";
     el.textContent = was;
   });
 }
@@ -1105,6 +1110,11 @@ async function recordVideo() {
   const mime = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   const L = t();
   if (!mime || !HTMLCanvasElement.prototype.captureStream) return toast(L.noVideo);
+  if (recordVideo.busy) return;
+  recordVideo.busy = true;
+  const btn = document.querySelector('.slide.on [data-act="video"]'), label = btn?.innerHTML;
+  const ring = (p, left) => { if (btn) btn.innerHTML = `<span class="ring" style="--p:${p.toFixed(3)}"></span>${left} s`; };
+  if (btn) { btn.classList.add("rec"); btn.disabled = true; }
   const W = 1080, H = 1920, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const x = cv.getContext("2d"), scenes = videoScenes(), SCENE = 2.4, END = 3.6, total = scenes.length * SCENE + END;
@@ -1120,6 +1130,7 @@ async function recordVideo() {
       const el = (performance.now() - t0) / 1000, i = Math.floor(el / SCENE);
       if (i < scenes.length) drawScene(x, W, H, scenes[i], (el - i * SCENE) / SCENE, el);
       else { drawCard(x, W, H, Math.abs(Math.sin(el * 3)) * 24); const f = Math.min(1, (el - scenes.length * SCENE) / 0.4); if (f < 1) { x.fillStyle = `rgba(11,16,38,${1 - f})`; x.fillRect(0, 0, W, H); } }
+      ring(Math.min(1, el / total), Math.max(0, Math.ceil(total - el)));
       if (el >= total) { clearInterval(iv); res(); }
     }, 1000 / 30);
   });
@@ -1129,6 +1140,8 @@ async function recordVideo() {
   a.href = u; a.download = `astro-wrapup-${WRAP.year}-${src}.${mime.includes("mp4") ? "mp4" : "webm"}`; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
   toast(L.videoSaved);
+  if (btn) { btn.innerHTML = label; btn.classList.remove("rec"); btn.disabled = false; }
+  recordVideo.busy = false;
   return { size: blob.size, type: blob.type, seconds: total };
 }
 function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
