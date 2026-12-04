@@ -354,7 +354,7 @@ async function functional(screen) {
   if ((await ev("lang")) !== "en") defects.push(`${where} · EN button does nothing`);
   await click(...(await center('#langSeg [data-lang="fr"]')));
   // Share slide.
-  await ev("go(deck.length - 1)");
+  await ev("go(deck.findIndex((s) => s.share))");
   await sleep(900);
   flag(`${where} share (animated)`, await ev("__qa.story()"));
   await click(...(await center('.slide.on [data-act="save"]')));

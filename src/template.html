@@ -304,6 +304,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 
 .cta { appearance: none; border: 0; cursor: pointer; padding: 13px 18px; border-radius: 999px; background: #fff; color: var(--ink); font: 800 15px/1 var(--round); position: relative; z-index: 4; }
 .cta.ghost { background: #ffffff22; color: #fff; }
+h1.credit { font-size: clamp(28px, 9cqi, 46px); line-height: 1.08; text-wrap: balance; }
 a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; position: relative; z-index: 4; }
 .cta.rec { display: inline-flex; align-items: center; gap: 8px; opacity: 1; }
 .ring { width: 18px; height: 18px; border-radius: 50%; flex: none; background: conic-gradient(currentColor calc(var(--p) * 360deg), #ffffff40 0); -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px); }
@@ -484,6 +485,11 @@ const T = {
     mainSayBoth: "Dual-wielding. Bold.",
     mainSayOne: "Loyalty. I respect that.",
     shareKick: "Your year, one card",
+    creditKick: "Made by Andreas Adain",
+    creditBig: "I show your team how to use AI, or I build the software for you.",
+    creditSub: "Engineer and AI consultant in Perth. Astro Wrap-Up is free and open source.",
+    creditTalk: "Talk to me on LinkedIn ↗",
+    creditCode: "Source code on GitHub ↗",
     shareTitle: (y, who) => `My ${y} with ${who}`,
     sPrompts: (n) => (n === 1 ? "prompt" : "prompts"), sHours: (n) => (n === 1 ? "hour" : "hours"), sTokens: "tokens", sStreak: (n) => (n === 1 ? "day" : "day streak"), sPeak: "peak hour", sTool: "top tool",
     q: (x) => `“${x}”`,
@@ -639,6 +645,11 @@ const T = {
     mainSayBoth: "Deux IA à la fois. Audacieux.",
     mainSayOne: "La fidélité. Je respecte.",
     shareKick: "Ton année, en une carte",
+    creditKick: "Fait par Andreas Adain",
+    creditBig: "Je montre à ton équipe comment utiliser l'IA, ou je construis le logiciel pour toi.",
+    creditSub: "Ingénieur et consultant IA à Perth. Astro Wrap-Up est gratuit et open source.",
+    creditTalk: "M'écrire sur LinkedIn ↗",
+    creditCode: "Le code sur GitHub ↗",
     shareTitle: (y, who) => `Mon ${y} avec ${who}`,
     sPrompts: (n) => (n < 2 ? "prompt" : "prompts"), sHours: (n) => (n < 2 ? "heure" : "heures"), sTokens: "tokens", sStreak: (n) => (n < 2 ? "jour" : "jours d'affilée"), sPeak: "heure de pointe", sTool: "outil n°1",
     q: (x) => `« ${x} »`,
@@ -991,9 +1002,19 @@ function slidesFor(src) {
     <div class="grow"></div>`, "", { noMascot: true, confetti: true });
 
   out.push({ share: true, confetti: true, bg: "bg-violet", S, D, name, src });
+  // Who made it, after the card: the story stops on the card, this one only comes on a tap.
+  add("bg-night", "", `
+    <p class="kicker in">${L.creditKick}</p>
+    <div class="grow"></div>
+    <h1 class="in credit">${L.creditBig}</h1>
+    <p class="sub in">${L.creditSub}</p>
+    <div class="ctas in"><a class="cta" href="https://www.linkedin.com/in/andreas-adain" target="_blank" rel="noopener">${L.creditTalk}</a></div>
+    <a class="small foot in site" href="https://github.com/${REPO}" target="_blank" rel="noopener">${L.creditCode}</a>
+    <div class="grow"></div>`, "", { noMascot: true, id: "credit" });
   return out;
 }
 
+const shareCard = () => deck.find((s) => s.share);
 function shareSlide(s) {
   const L = t(), S = s.S, D = s.D;
   const tiles = shareTiles(S, D);
@@ -1237,7 +1258,7 @@ function tick(now) {
     const p = Math.min(1, (elapsed + now - startedAt) / DUR);
     const bar = document.querySelectorAll(".progress i b")[idx];
     if (bar) bar.style.width = p * 100 + "%";
-    if (p >= 1 && idx < deck.length - 1) go(idx + 1);
+    if (p >= 1 && idx < deck.length - 1 && !deck[idx].share) go(idx + 1);
   }
   raf = requestAnimationFrame(tick);
 }
@@ -1271,7 +1292,7 @@ async function shareImage() {
   return new Promise((r) => cv.toBlob(r, "image/png"));
 }
 function drawCard(x, W, H, bounce = 0) {
-  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D;
+  const s = shareCard(), L = t(), S = s.S, D = s.D;
   paintBg(x, W, H, "#3d2fd0", "#3d2fd0", "#3d2fd0");
   const font = (w, px) => `${w} ${px}px Geist, system-ui, sans-serif`;
   drawAstro(x, W / 2 - 180, 170 - bounce, 360);
@@ -1291,7 +1312,7 @@ function drawCard(x, W, H, bounce = 0) {
 /* ---------- Story video (canvas, 1080x1920, recorded in the browser) ---------- */
 const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
 function videoScenes() {
-  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D, hide = document.body.classList.contains("hide-names");
+  const s = shareCard(), L = t(), S = s.S, D = s.D, hide = document.body.classList.contains("hide-names");
   const out = [
     { c: ["#15122b", "#15122b", "#15122b"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
     { c: ["#3d2fd0", "#3d2fd0", "#3d2fd0"], kick: L.convKick, num: S.counts.prompts, sub: L.promptN(S.counts.prompts) },

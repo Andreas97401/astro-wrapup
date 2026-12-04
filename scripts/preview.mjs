@@ -40,9 +40,9 @@ async function main() {
   await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 640, height: 952, deviceScaleFactor: 1, mobile: false });
   await load(pathToFileURL(page).href + `?lang=${LANG}&s=0&still`);
-  const n = await ev("deck.length");
+  const card = await ev("deck.findIndex((s) => s.share)");
   // The share card is shown once, with its buttons; the rest in story order.
-  const idx = PICK ? PICK.split(",").map(Number) : [...Array(n).keys()].filter((i) => i < n - 1).slice(0, 15).concat(n - 1);
+  const idx = PICK ? PICK.split(",").map(Number) : [...Array(card).keys()].slice(0, 15).concat(card);
   const shots = [];
   for (const i of idx) {
     await ev(`go(${i}); new Promise((r) => setTimeout(r, 650))`);
