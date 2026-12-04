@@ -1,12 +1,13 @@
 // Codex rollout parsing, line by line. Pure (no node: imports): used by the CLI and the browser.
 import { projectName } from "./project.mjs";
 
-const NOT_PROMPT = /^(<environment_context|<user_instructions|<turn_aborted|# AGENTS\.md|<user_shell_command)/;
+// Text Codex adds to a message by itself, not typed by you (context, instructions, a ChatGPT conversation it attached).
+const NOT_PROMPT = /^(<environment_context|<user_instructions|<turn_aborted|# AGENTS\.md|<user_shell_command|## Referenced ChatGPT conversation)/;
 
 function joinText(content) {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
-  return content.map((c) => (typeof c === "string" ? c : c?.text || "")).join("\n");
+  return content.map((c) => (typeof c === "string" ? c : c?.text || "")).filter((t) => !NOT_PROMPT.test(t.trim())).join("\n");
 }
 
 // One rollout file: feed it every line, then call end(). seenSessions dedupes copies across

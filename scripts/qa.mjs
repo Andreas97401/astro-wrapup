@@ -61,6 +61,11 @@ if (!QUICK && !args.includes("--no-real")) {
   const out = path.join(tmp, "real.html");
   const r = spawnSync(process.execPath, [path.join(ROOT, "bin/wrapup.mjs"), "--lang", "fr", "--no-open", "--no-ask", "--out", out], { stdio: "ignore", timeout: 120000 });
   if (r.status === 0 && fs.existsSync(out)) SETS.real = out;
+  // Someone with Codex and no Claude Code: same command, an empty Claude folder.
+  const none = fs.mkdtempSync(path.join(tmp, "no-claude-")), outc = path.join(tmp, "codex.html");
+  const rc = spawnSync(process.execPath, [path.join(ROOT, "bin/wrapup.mjs"), "--lang", "en", "--no-open", "--no-ask", "--out", outc], { stdio: "ignore", timeout: 120000, env: { ...process.env, CLAUDE_CONFIG_DIR: none } });
+  if (rc.status === 0 && fs.existsSync(outc)) SETS.codex = outc;
+  else console.log("  ! Codex-only run failed (no ~/.codex history?)");
 }
 const HOME = page("home", null);
 const SRCS = { demo: ["both", "claude", "gpt"], extreme: ["both", "claude"], real: ["both", "claude", "gpt"] };
@@ -215,6 +220,10 @@ window.__qa = (() => {
       }
       if (hasText(el)) { const bg = bgOf(el, sl) || (sl.matches(".bg-sand") ? [242, 227, 207] : null); if (bg) { const c = contrast(rgb(getComputedStyle(el).color), bg); if (c < 3) out.push("low contrast (" + c.toFixed(1) + "): " + name(el)); } }
     }
+    // "1 prompts", "1 heures": a count of one never takes a plural.
+    const txt = sl.innerText.replace(/\s+/g, " ");
+    const pl = txt.match(/(^|[^\d,.\s])\s?\b1 (prompts|sessions|heures|jours|romans|fois où|hours|days|novels|times)\b/);
+    if (pl) out.push("plural after 1: \"" + pl[0].trim() + "\"");
     for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
       const [a, ra] = leaves[i], [b, rb] = leaves[j];
       if (a.contains(b) || b.contains(a)) continue;
@@ -298,6 +307,7 @@ async function functional(screen) {
   const where = `functions ${tag(screen)}`;
   await open(SETS.demo, screen, "?lang=fr");
   await ev(PAGE_LIB);
+  await ev(`window.__osc = 0; const _osc = AudioContext.prototype.createOscillator; AudioContext.prototype.createOscillator = function () { __osc++; return _osc.call(this); };`);
   await ev(`window.__dl = []; const _c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { __dl.push(this.download); return; } return _c.call(this); };`);
   await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] }).catch(() => {});
   const center = async (sel) => ev(`(() => { const r = document.querySelector('${sel}')?.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
@@ -311,10 +321,33 @@ async function functional(screen) {
   await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   if ((await ev("idx")) !== 3) defects.push(`${where} · right arrow key does not go forward`);
-  // Pause button.
+  // Sounds: something actually plays after a tap, and the sound button mutes it.
+  if (!(await ev("__osc"))) defects.push(`${where} · no sound when changing slide`);
+  const snd = await center("#sound");
+  if (!snd) defects.push(`${where} · sound button missing`);
+  else {
+    await click(...snd);
+    const off = await ev(`[SND.on, document.getElementById("sound").getAttribute("aria-pressed")]`);
+    if (off[0] !== false || off[1] !== "false") defects.push(`${where} · sound button does not mute`);
+    const before = await ev("__osc");
+    await click(stageBox[0] + stageBox[2] * 0.8, stageBox[1] + stageBox[3] * 0.3);
+    if ((await ev("__osc")) !== before) defects.push(`${where} · still plays sound when muted`);
+    await click(...snd);
+    if (!(await ev("SND.on"))) defects.push(`${where} · sound button does not turn sound back on`);
+  }
+  // Pause: a button on computers, holding the card on phones.
   const pz = await center("#pause");
-  await click(...pz); const p1 = await ev("paused"); await click(...pz); const p2 = await ev("paused");
-  if (p1 === p2) defects.push(`${where} · pause button does nothing`);
+  if (pz) { await click(...pz); const p1 = await ev("paused"); await click(...pz); const p2 = await ev("paused"); if (p1 === p2) defects.push(`${where} · pause button does nothing`); }
+  else {
+    const hx = stageBox[0] + stageBox[2] * 0.6, hy = stageBox[1] + stageBox[3] * 0.3;
+    await ev("setPaused(false)");
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: hx, y: hy, button: "left", clickCount: 1 });
+    await sleep(500);
+    const held = await ev("paused");
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: hx, y: hy, button: "left", clickCount: 1 });
+    await sleep(100);
+    if (!held || (await ev("paused"))) defects.push(`${where} · holding the card does not pause, or stays paused`);
+  }
   await ev("setPaused(true)");
   // Language switch keeps working.
   await click(...(await center('#langSeg [data-lang="en"]')));

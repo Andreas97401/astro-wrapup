@@ -97,7 +97,7 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 .list .t { font: 750 16px/1.15 var(--round); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list .v { font: 700 13px/1 var(--round); opacity: .75; font-variant-numeric: tabular-nums; }
 body.hide-names .name { filter: blur(7px); }
-.drop-mode #srcSeg, .drop-mode #pause, .drop-mode .nav, .drop-mode #home { display: none; }
+.drop-mode #srcSeg, .drop-mode #pause, .drop-mode #sound, .drop-mode .nav, .drop-mode #home { display: none; }
 a.icon.home { text-decoration: none; opacity: .9; }
 a.icon.home[hidden] { display: none; }
 .drop { transition: box-shadow .2s; }
@@ -111,6 +111,8 @@ a.icon.home[hidden] { display: none; }
 .drop h2 { margin: 6px 0 4px; font: 800 clamp(22px, 7cqi, 30px)/1.1 var(--round); }
 .drop .sub { font-size: 15px; margin-top: 6px; }
 .drop .small { font-size: 12px; margin-top: 10px; }
+.drop .way { font: 800 11.5px/1 var(--round); letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin: 18px 0 8px; }
+.drop h2 + .way { margin-top: 12px; }
 .drop .warn { opacity: 1; color: #ffd36b; }
 .doors { display: grid; gap: 10px; margin-top: 20px; position: relative; z-index: 4; }
 .door { appearance: none; border: 0; cursor: pointer; text-align: left; padding: 16px 20px; border-radius: 20px; background: #fff; color: var(--ink); font: 800 17px/1.2 var(--round); transition: transform .15s; }
@@ -202,12 +204,12 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .astro .laque { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
 .astro .joues ellipse { fill: #ff8fa3; opacity: 0; transition: opacity .4s; }
 .astro .content, .astro .clos, .astro .clin, .astro .bouche { fill: none; stroke: #1f1f1f; stroke-width: 4.5; stroke-linecap: round; opacity: 0; }
-.astro .bouche { stroke-width: 3.2; }
+.astro .bouche { stroke-width: 3.2; opacity: 1; }
 .astro .spirale { fill: none; stroke: #1f1f1f; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .astro .zz, .astro .spark, .astro .bang, .astro .dots, .astro .coeurs, .astro .etoiles, .astro .goutte { opacity: 0; }
 .astro .zz text { font: 800 13px var(--round); fill: #fff; }
 .astro .spark path { fill: #ffe08a; }
-.astro .bang { font: 900 22px var(--round); fill: #ffd36b; }
+.astro .bang { font: 900 22px var(--round); fill: #ffd36b; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .35s ease; }
 .astro .dots circle { fill: #fff; }
 .astro .coeurs path { fill: #ff6b8b; }
 .astro .etoiles path { fill: #ffe08a; }
@@ -238,7 +240,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .astro.sleep .yeux { opacity: 0; } .astro.sleep .clos { opacity: 1; }
 .astro.sleep .corps { animation: breathe 4.6s ease-in-out infinite; }
 .astro.sleep .zz { opacity: 1; } .astro.sleep .zz text { animation: zz 2.6s ease-in-out infinite; } .astro.sleep .zz text:nth-child(2) { animation-delay: 1.3s; }
-.astro.wow .bang { opacity: 1; animation: twinkle .9s infinite; }
+.astro.wow .bang { opacity: 1; animation: bang 2.4s ease-in-out infinite; }
 .astro.wow .yeux { transform: scale(1.16); }
 .astro.wow .corps { animation: jolt 2.4s cubic-bezier(.3, 1.6, .4, 1) infinite; }
 .astro.sweat .goutte { opacity: 1; } .astro.sweat .goutte path { animation: drip 1.8s ease-in infinite; }
@@ -266,6 +268,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 @keyframes solHop { 0%, 100% { transform: scaleX(1.05); opacity: 1; } 50% { transform: scaleX(.65); opacity: .5; } }
 @keyframes wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(7deg); } }
 @keyframes jolt { 0%, 70%, 100% { transform: none; } 76% { transform: translateY(-9px) scale(.95, 1.07); } 84% { transform: translateY(0) scale(1.06, .94); } }
+@keyframes bang { 0%, 66% { transform: none; } 72% { transform: translateY(-2px) scale(1.28) rotate(-9deg); } 80% { transform: scale(.95) rotate(6deg); } 88% { transform: scale(1.03) rotate(-2deg); } 96%, 100% { transform: none; } }
 @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1) rotate(0); } 50% { opacity: .3; transform: scale(.55) rotate(45deg); } }
 @keyframes zz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
 @keyframes dot { 50% { transform: translateY(-4px); } }
@@ -299,6 +302,9 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
 .still .astro .root { animation: none !important; opacity: 1 !important; transform: none !important; }
 .still .confetti { display: none; }
 /* Phones: the toolbar stays on one line over the bottom of the card. */
+#sound svg { width: 15px; height: 13px; display: block; }
+/* Phones pause by holding the card, so the toolbar keeps the sound button instead. */
+@media (max-width: 560px) { #pause { display: none; } }
 @media (max-width: 560px) { .bar { flex-wrap: nowrap; gap: 6px; padding: 0 8px; } .bar .lbl, .seg button .dot, #srcSeg button:disabled, body:not(.drop-mode) #langSeg button[aria-pressed="true"] { display: none; } .seg button, .icon { padding: 10px 11px; } }
 @media (max-width: 560px) { .mascot { bottom: 66px; width: clamp(84px, 27cqi, 108px); height: clamp(84px, 27cqi, 108px); } .say { bottom: clamp(110px, 32cqi, 124px); right: clamp(86px, 27cqi, 108px); } .slide { padding-bottom: 190px; } .slide.full { padding-bottom: 80px; } }
 </style>
@@ -318,6 +324,7 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
   <div class="seg" id="srcSeg"></div>
   <div class="seg" id="langSeg"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
   <button class="icon" id="pause" aria-pressed="false" title="Pause">❚❚</button>
+  <button class="icon" id="sound" aria-pressed="true" title="Sound"></button>
 </div>
 
 <main class="stage" id="stage">
@@ -345,7 +352,7 @@ const T = {
     and: "&",
     sayIntro: "I've been watching. Lovingly.",
     convKick: "Conversations",
-    convSub: (s, d) => `prompts typed, over <b>${s}</b> sessions and <b>${d}</b> different days.`,
+    convSub: (s, d, np, ns, nd) => `${np === 1 ? "prompt" : "prompts"} typed, over <b>${s}</b> ${ns === 1 ? "session" : "sessions"} and <b>${d}</b> ${nd === 1 ? "day" : "different days"}.`,
     convSay: (n) => n > 2000 ? "That's a lot of talking. I'm impressed. And a bit tired." : "Every one of them, counted.",
     timeKick: "Time together",
     timeUnit: (n) => (n === 1 ? "hour" : "hours"),
@@ -353,7 +360,7 @@ const T = {
     longest: (h, p, d) => `Longest session: <b>${h}</b>${p ? ` on <span class="name">${p}</span>` : ""}, on ${d}.`,
     timeSay: "I needed a nap after that one.",
     tokKick: "Tokens",
-    tokSub: (n) => `processed. Written back to you: about <b>${n}</b> novels' worth of words.`,
+    tokSub: (n, k) => `processed. Written back to you: about <b>${n}</b> ${k === 1 ? "novel's" : "novels'"} worth of words.`,
     tokRatio: (who, r) => `For every word you typed, ${who} wrote <b>${r}</b>.`,
     tokEst: "Estimated from text length (the ChatGPT export has no token counts).",
     tokSay: "Don't worry, I only counted them.",
@@ -370,8 +377,8 @@ const T = {
     clockSayNight: "Go to bed. I mean it.",
     clockSayDay: "Respectable hours. Your parents would be proud.",
     calKick: "Your calendar",
-    busiest: (d, n) => `Busiest day: <b>${d}</b>, with <b>${n}</b> prompts.`,
-    streak: (n) => `day streak`,
+    busiest: (d, n, c) => `Busiest day: <b>${d}</b>, with <b>${n}</b> ${c === 1 ? "prompt" : "prompts"}.`,
+    streak: (n) => (n === 1 ? "day" : "day streak"),
     streakSub: (a, b) => `from ${a} to ${b}. Your longest run without a day off.`,
     weekend: (p) => `<b>${p}%</b> of it happened on weekends.`,
     calSay: "Some people call that a habit.",
@@ -381,7 +388,7 @@ const T = {
     savedNone: "At this pace, the Pro plan covers you easily.",
     record: (m, x) => `Record month: ${m}, ${x}x your usual pace.`,
     portalKick: "The prompt that opened the portal",
-    portalSub: (n, d) => `${n} prompts later, you were still on it. That was ${d}.`,
+    portalSub: (n, d, c) => `${n} ${c === 1 ? "prompt" : "prompts"} later, you were still on it. That was ${d}.`,
     portalSay: "I remember it like it was yesterday.",
     shortKick: "A few words asked, an essay received",
     shortSub: (w, r) => `${w} words from you. ${r} words back.`,
@@ -402,7 +409,7 @@ const T = {
     bossSay: "I dodged. Then I dodged again.",
     projKick: "Your top projects",
     projSub: "Where most of your prompts went.",
-    prompts: "prompts", hrs: "h",
+    prompts: "prompts", promptN: (n) => (n === 1 ? "prompt" : "prompts"), hrs: "h",
     projSay: "Number one never stood a chance.",
     toolKick: "Your top tool",
     toolSub: (n) => `called <b>${n}</b> times on your behalf.`,
@@ -459,10 +466,10 @@ const T = {
     bothNote: "Both? Start with the terminal: it offers to add your exports at the end.",
     seeDemo: "See an example first", back: "Back",
     trust: "Nothing is uploaded. Open source code on GitHub.",
-    codeTitle: "One click",
+    codeTitle: "Two ways, same story", wayClaude: "With Claude Code", wayTerm: "With Codex, or anything else",
     launch: "▶ Open in Claude Code", launchHint: "Claude Code opens in a temporary folder: choose Yes, press Enter, then allow the command.",
     launchPrompt: (c) => `Open my Astro Wrap-Up: run exactly this command, then give me the path of the page and my headline numbers. ${c}`,
-    orCopy: "No Claude Code (Codex, other)? Copy the command into your Terminal:",
+    orCopy: "Paste this in your Terminal. Your Codex history is found by itself.",
     copyCmd: "Copy", cmdCopied: "Copied. Paste it in your Terminal.",
     codeHints: ["\"command not found\"? Install Node from nodejs.org, then run it again.", "Only the claude.ai website or app? Go back and take the other door."],
     mobileTitle: "Open this page on your computer",
@@ -481,6 +488,7 @@ const T = {
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude, Codex or ChatGPT history found in these files.", allTime: "all time",
     save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
+    soundOn: "Sound on", soundOff: "Mute",
     home: "← Home", makeYours: "Make yours →", demoBadge: "Example data",
     recording: "Recording your video (about 20 s). Keep this tab open.", videoSaved: "Video saved", noVideo: "Video export is not supported in this browser",
     saved: "Image saved", copied: "Copied to clipboard",
@@ -498,7 +506,7 @@ const T = {
     and: "et",
     sayIntro: "Je t'ai observé. Avec tendresse.",
     convKick: "Conversations",
-    convSub: (s, d) => `prompts envoyés, sur <b>${s}</b> sessions et <b>${d}</b> jours différents.`,
+    convSub: (s, d, np, ns, nd) => `${np < 2 ? "prompt envoyé" : "prompts envoyés"}, sur <b>${s}</b> ${ns < 2 ? "session" : "sessions"} et <b>${d}</b> ${nd < 2 ? "jour" : "jours différents"}.`,
     convSay: (n) => n > 2000 ? "Ça fait beaucoup de paroles. Je suis impressionné. Et un peu fatigué." : "Chacun d'eux, compté.",
     timeKick: "Temps passé ensemble",
     timeUnit: (n) => (n < 2 ? "heure" : "heures"),
@@ -506,7 +514,7 @@ const T = {
     longest: (h, p, d) => `Plus longue session : <b>${h}</b>${p ? ` sur <span class="name">${p}</span>` : ""}, le ${d}.`,
     timeSay: "Après celle-là, j'ai fait une sieste.",
     tokKick: "Tokens",
-    tokSub: (n) => `traités. Ce qu'on t'a répondu représente environ <b>${n}</b> romans.`,
+    tokSub: (n, k) => `traités. Ce qu'on t'a répondu représente environ <b>${n}</b> ${k < 2 ? "roman" : "romans"}.`,
     tokRatio: (who, r) => `Pour chaque mot que tu as tapé, ${who} en a écrit <b>${r}</b>.`,
     tokEst: "Estimé d'après la longueur des textes (l'export ChatGPT ne donne pas les tokens).",
     tokSay: "T'inquiète, je les ai juste comptés.",
@@ -523,8 +531,8 @@ const T = {
     clockSayNight: "Va te coucher. Je suis sérieux.",
     clockSayDay: "Des horaires respectables. Tes parents seraient fiers.",
     calKick: "Ton calendrier",
-    busiest: (d, n) => `Jour le plus chargé : <b>${d}</b>, avec <b>${n}</b> prompts.`,
-    streak: (n) => `jours d'affilée`,
+    busiest: (d, n, c) => `Jour le plus chargé : <b>${d}</b>, avec <b>${n}</b> ${c < 2 ? "prompt" : "prompts"}.`,
+    streak: (n) => (n < 2 ? "jour" : "jours d'affilée"),
     streakSub: (a, b) => `du ${a} au ${b}. Ta plus longue série sans un jour de pause.`,
     weekend: (p) => `<b>${p} %</b> le week-end.`,
     calSay: "Certains appellent ça une habitude.",
@@ -534,7 +542,7 @@ const T = {
     savedNone: "À ce rythme, le forfait Pro te suffit largement.",
     record: (m, x) => `Mois record : ${m}, ${x} fois ton rythme habituel.`,
     portalKick: "Le prompt qui a ouvert le portail",
-    portalSub: (n, d) => `${n} prompts plus tard, vous étiez encore dessus. C'était le ${d}.`,
+    portalSub: (n, d, c) => `${n} ${c < 2 ? "prompt" : "prompts"} plus tard, vous étiez encore dessus. C'était le ${d}.`,
     portalSay: "Je m'en souviens comme si c'était hier.",
     shortKick: "Quelques mots demandés, un mémoire reçu",
     shortSub: (w, r) => `${w} mots de ta part. ${r} mots en retour.`,
@@ -555,7 +563,7 @@ const T = {
     bossSay: "J'ai esquivé. Puis encore esquivé.",
     projKick: "Tes projets phares",
     projSub: "Là où sont partis la plupart de tes prompts.",
-    prompts: "prompts", hrs: "h",
+    prompts: "prompts", promptN: (n) => (n < 2 ? "prompt" : "prompts"), hrs: "h",
     projSay: "Le numéro un n'a laissé aucune chance aux autres.",
     toolKick: "Ton outil numéro un",
     toolSub: (n) => `appelé <b>${n}</b> fois pour toi.`,
@@ -612,10 +620,10 @@ const T = {
     bothNote: "Les deux ? Commence par le terminal : il te propose d'ajouter tes exports à la fin.",
     seeDemo: "Voir un exemple d'abord", back: "Retour",
     trust: "Rien n'est envoyé. Code ouvert sur GitHub.",
-    codeTitle: "Un clic",
+    codeTitle: "Deux façons, même story", wayClaude: "Avec Claude Code", wayTerm: "Avec Codex, ou autre chose",
     launch: "▶ Lancer dans Claude Code", launchHint: "Claude Code s'ouvre dans un dossier temporaire : choisis Yes, appuie sur Entrée, puis autorise la commande.",
     launchPrompt: (c) => `Ouvre mon Astro Wrap-Up : lance exactement cette commande, puis donne-moi le chemin de la page et mes chiffres clés. ${c}`,
-    orCopy: "Pas Claude Code (Codex, autre) ? Copie la commande dans ton Terminal :",
+    orCopy: "Colle ça dans ton Terminal. Ton historique Codex est trouvé tout seul.",
     copyCmd: "Copier", cmdCopied: "Copié. Colle-la dans ton Terminal.",
     codeHints: ["« command not found » ? Installe Node sur nodejs.org, puis relance.", "Seulement le site ou l'appli Claude ? Reviens et prends l'autre porte."],
     mobileTitle: "Ouvre cette page sur ton ordi",
@@ -634,6 +642,7 @@ const T = {
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
     save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
+    soundOn: "Activer le son", soundOff: "Couper le son",
     home: "← Accueil", makeYours: "Fais le tien →", demoBadge: "Données d'exemple",
     recording: "Enregistrement de la vidéo (20 s environ). Garde cet onglet ouvert.", videoSaved: "Vidéo enregistrée", noVideo: "Ce navigateur ne sait pas exporter la vidéo",
     saved: "Image enregistrée", copied: "Copiée dans le presse-papiers",
@@ -783,13 +792,13 @@ function slidesFor(src) {
   add("bg-violet", "wow", `
     <p class="kicker in">${L.convKick}</p>
     <div class="big in" data-count="${S.counts.prompts}">${nf(S.counts.prompts)}</div>
-    <p class="sub in">${L.convSub(nf(S.sessions), nf(D.activeDays))}</p>`, L.convSay(S.counts.prompts));
+    <p class="sub in">${L.convSub(nf(S.sessions), nf(D.activeDays), S.counts.prompts, S.sessions, D.activeDays)}</p>`, L.convSay(S.counts.prompts));
 
   if (S.portal?.text) {
     add("bg-plum", "excited", `
       <p class="kicker in">${L.portalKick}</p>
       <blockquote class="quote in name">${L.q(esc(S.portal.text))}</blockquote>
-      <p class="sub in">${L.portalSub(nf(S.portal.prompts), dfmt(S.portal.ts))}</p>
+      <p class="sub in">${L.portalSub(nf(S.portal.prompts), dfmt(S.portal.ts), S.portal.prompts)}</p>
       ${S.portal.project ? `<p class="small in name">${esc(S.portal.project)}</p>` : ""}`, L.portalSay);
   }
 
@@ -804,7 +813,7 @@ function slidesFor(src) {
   add("bg-blue", "dizzy", `
     <p class="kicker in">${L.tokKick}</p>
     <div class="big in">${compact(S.tokens.total)}</div>
-    <p class="sub in">${L.tokSub(nf(D.novels))}</p>
+    <p class="sub in">${L.tokSub(nf(D.novels), D.novels)}</p>
     ${S.counts.promptChars ? `<p class="mid in" style="margin-top:22px;font-size:clamp(20px,6.6cqi,28px)">${L.tokRatio(name, nf(D.ratio))}</p>` : ""}
     ${S.tokens.estimated ? `<p class="small in" style="margin-top:12px">${L.tokEst}</p>` : ""}`, L.tokSay);
 
@@ -846,14 +855,14 @@ function slidesFor(src) {
     <p class="kicker in">${L.calKick}</p>
     <div class="row in"><div class="big">${nf(D.streak.n)}</div><div class="mid" style="opacity:.85">${L.streak(D.streak.n)}</div></div>
     <p class="sub in">${D.streak.n > 1 ? L.streakSub(dfmt(D.streak.from), dfmt(D.streak.to)) : ""}</p>
-    ${D.busiest ? `<p class="sub in">${L.busiest(dfmt(keyToDate(D.busiest.k)), nf(D.busiest.n))}</p>` : ""}
+    ${D.busiest ? `<p class="sub in">${L.busiest(dfmt(keyToDate(D.busiest.k)), nf(D.busiest.n), D.busiest.n)}</p>` : ""}
     <div class="months in">${D.months.map((v, i) => `<div><i class="${i === mtop ? "top" : ""}" style="height:${Math.max(3, (v / mmax) * 100)}%;animation-delay:${i * 40}ms"></i><span>${L.months[i]}</span></div>`).join("")}</div>
     <p class="sub in">${D.record && D.record.times >= 1.3 ? L.record(new Date(2026, D.record.month, 1).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", { month: "long" }), nf(D.record.times)) + " " : ""}${L.weekend(D.weekendPct)}</p>`, L.calSay);
 
   if (S.projects.length) {
     add("bg-sand", "excited", `
       <p class="kicker in">${L.projKick}</p><h1 class="in">${L.projSub}</h1>
-      <ol class="list in">${S.projects.map((p, i) => `<li><span class="n">${i + 1}</span><span class="t name">${esc(p.name)}</span><span class="v">${nf(p.prompts)} ${L.prompts}</span></li>`).join("")}</ol>`, L.projSay, { warm: true });
+      <ol class="list in">${S.projects.map((p, i) => `<li><span class="n">${i + 1}</span><span class="t name">${esc(p.name)}</span><span class="v">${nf(p.prompts)} ${L.promptN(p.prompts)}</span></li>`).join("")}</ol>`, L.projSay, { warm: true });
   }
 
   if (S.season) {
@@ -948,6 +957,54 @@ function shareTiles(S, D) {
   ];
 }
 
+/* ---------- Sounds ----------
+   Soft and low, like Astro in the notch: a water drop and a felt kalimba, F pentatonic, never above F5,
+   low-passed at 1.8 kHz. Synthesized here (no files), one sound per gesture, silent until you touch the page. */
+const SND = (() => {
+  const KEY = "astro-wrapup-sound", N = [174.6, 196, 220, 261.6, 293.7, 349.2, 392, 440, 523.3, 587.3, 698.5];
+  let ctx = null, bus = null, on = true;
+  try { on = localStorage.getItem(KEY) !== "off"; } catch {}
+  function unlock() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 1800; lp.Q.value = 0.4; g.gain.value = 0.55;
+    lp.connect(g); g.connect(ctx.destination); bus = lp;
+  }
+  function env(t, vol, d) { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(bus); return g; }
+  function osc(f, t, d, g) { const o = ctx.createOscillator(); o.frequency.setValueAtTime(f, t); o.connect(g); o.start(t); o.stop(t + d + 0.05); return o; }
+  // drop: the pitch slides up to its note, like a bubble; felt: two voices a hair apart and a short octave
+  function drop(f, t, { vol = 0.16, d = 0.22, from = 0.72 } = {}) { osc(f * from, t, d, env(t, vol, d)).frequency.setTargetAtTime(f, t, 0.03); }
+  function felt(f, t, { vol = 0.1, d = 0.8 } = {}) { const g = env(t, vol, d); osc(f, t, d, g); osc(f * 1.003, t, d, g); osc(f * 2, t, d * 0.25, env(t, vol * 0.25, d * 0.25)); }
+  const S = {
+    next: (t, i) => drop(N[3 + (i % 6)], t),
+    back: (t, i) => drop(N[2 + (i % 5)], t, { from: 1.15, d: 0.18 }),
+    tap: (t) => { const [a, b] = [[5, 7], [7, 8], [6, 9], [8, 7]][Math.floor(Math.random() * 4)]; drop(N[a], t, { vol: 0.15, d: 0.16 }); drop(N[b], t + 0.09, { vol: 0.13, d: 0.2, from: 0.85 }); },
+    click: (t) => drop(N[7], t, { vol: 0.1, d: 0.1, from: 0.8 }),
+    copy: (t) => { drop(N[6], t, { d: 0.14 }); drop(N[8], t + 0.07, { d: 0.2, vol: 0.13 }); },
+    done: (t) => { drop(N[8], t, { d: 0.14, vol: 0.13 }); felt(N[10], t + 0.06, { d: 0.6, vol: 0.08 }); },
+    finale: (t) => [5, 7, 8, 10].forEach((k, j) => felt(N[k], t + j * 0.1, { vol: 0.08, d: 1 })),
+  };
+  return {
+    get on() { return on; },
+    unlock,
+    set(v) { on = v; try { localStorage.setItem(KEY, v ? "on" : "off"); } catch {} },
+    play(name, i = 0) { if (!on || !ctx || ctx.state !== "running" || document.body.classList.contains("still")) return; try { S[name](ctx.currentTime + 0.01, i); } catch {} },
+  };
+})();
+addEventListener("pointerdown", () => SND.unlock(), true);
+addEventListener("keydown", () => SND.unlock(), true);
+function soundButton() {
+  const b = $("sound");
+  if (!b) return;
+  b.setAttribute("aria-pressed", SND.on);
+  b.title = SND.on ? t().soundOff : t().soundOn;
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = `<svg viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.5h2.6L7 1.5v10L3.6 8.5H1z" fill="currentColor"/>${SND.on ? '<path d="M9.6 4.3a3.2 3.2 0 0 1 0 4.4M11.6 2.5a5.8 5.8 0 0 1 0 8"/>' : '<path d="M10 4.5l4 4M14 4.5l-4 4"/>'}</svg>`;
+}
+
 /* ---------- Player ---------- */
 const $ = (id) => document.getElementById(id);
 const DUR = 7000;
@@ -960,6 +1017,7 @@ function controls() {
   $("srcSeg").innerHTML = ["claude", "gpt", "both"].map((s) => `<button data-src="${s}" aria-pressed="${s === src}" ${available(s) ? "" : `disabled title="${L.noData}"`}>${s === "both" ? "" : `<span class="dot" style="background:var(--${s})"></span>`}${L[s]}</button>`).join("");
   document.querySelectorAll("#langSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("pause").title = L.pause;
+  soundButton();
   $("brandL").innerHTML = `${astro("")}Astro ${L.wrapped}`;
   $("brandR").textContent = WRAP.demo ? L.demoBadge : `${src === "both" ? "Claude + GPT" : L[src]} · ${WRAP.year}`;
   document.documentElement.lang = lang;
@@ -1044,7 +1102,9 @@ function fitSlide(sl) {
   sl.classList.remove("measure");
 }
 function go(i, keep) {
+  const was = idx;
   idx = Math.max(0, Math.min(deck.length - 1, i));
+  if (!keep && idx !== was) SND.play(deck[idx]?.share ? "finale" : idx > was ? "next" : "back", idx);
   document.querySelectorAll(".slide").forEach((el, k) => el.classList.toggle("on", k === idx));
   document.querySelectorAll(".progress i").forEach((el, k) => { el.classList.toggle("done", k < idx); el.querySelector("b").style.width = k < idx ? "100%" : "0"; });
   $("stage").classList.toggle("light", deck[idx]?.bg === "bg-sand");
@@ -1129,12 +1189,12 @@ function videoScenes() {
   const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D, hide = document.body.classList.contains("hide-names");
   const out = [
     { c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
-    { c: ["#3b1f8f", "#7b3fe4", "#b05cf0"], kick: L.convKick, num: S.counts.prompts, sub: L.prompts },
+    { c: ["#3b1f8f", "#7b3fe4", "#b05cf0"], kick: L.convKick, num: S.counts.prompts, sub: L.promptN(S.counts.prompts) },
     { c: ["#a8341a", "#e5672e", "#f7a14a"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit(Math.round(D.hours)) },
-    { c: ["#123a9c", "#2f6be0", "#62a8ff"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels))) },
+    { c: ["#123a9c", "#2f6be0", "#62a8ff"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels), D.novels)) },
     { c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: L.calKick, num: D.streak.n, sub: L.streak(D.streak.n) },
   ];
-  if (S.projects[0] && !hide) out.push({ c: ["#7a5a2e", "#c9955a", "#f1d3a6"], kick: L.projKick, text: S.projects[0].name, sub: `${nf(S.projects[0].prompts)} ${L.prompts}` });
+  if (S.projects[0] && !hide) out.push({ c: ["#7a5a2e", "#c9955a", "#f1d3a6"], kick: L.projKick, text: S.projects[0].name, sub: `${nf(S.projects[0].prompts)} ${L.promptN(S.projects[0].prompts)}` });
   else if (S.tools[0]) out.push({ c: ["#0d5b52", "#1b9a85", "#45d6b4"], kick: L.toolKick, text: S.tools[0].name, sub: plain(L.toolSub(nf(S.tools[0].count))) });
   if (S.boss) out.push({ c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: plain(L.bossKick), num: S.boss.count, sub: L.bossUnit });
   out.push({ c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: L.perKick, text: L.per[D.persona][0], sub: L.per[D.persona][1], confetti: true });
@@ -1182,6 +1242,7 @@ async function recordVideo() {
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }), chunks = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const stopped = new Promise((r) => (rec.onstop = r));
+  SND.play("click");
   toast(L.recording);
   drawScene(x, W, H, scenes[0], 0, 0);
   rec.start(250);
@@ -1200,6 +1261,7 @@ async function recordVideo() {
   const blob = new Blob(chunks, { type: mime.split(";")[0] }), u = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = u; a.download = `astro-wrapup-${WRAP.year}-${src}.${mime.includes("mp4") ? "mp4" : "webm"}`; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
+  SND.play("done");
   toast(L.videoSaved);
   if (btn) { btn.innerHTML = label; btn.classList.remove("rec"); btn.disabled = false; }
   recordVideo.busy = false;
@@ -1232,11 +1294,12 @@ async function act(a) {
   if (a === "video") { setPaused(true); return recordVideo(); }
   const blob = await shareImage();
   if (a === "copy" && navigator.clipboard && window.ClipboardItem) {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); return toast(t().copied); } catch {}
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); SND.play("copy"); return toast(t().copied); } catch {}
   }
   const u = URL.createObjectURL(blob), el = document.createElement("a");
   el.href = u; el.download = `astro-wrapup-${WRAP.year}-${src}.png`; el.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
+  SND.play("copy");
   toast(t().saved);
 }
 
@@ -1269,8 +1332,8 @@ function showDrop(state = dropState) {
   } else if (door === "code") {
     body = `${back}<div class="mascot center sm">${astro("happy")}</div>` + (isPhone()
       ? `<h2>${L.mobileTitle}</h2><p class="sub">${L.mobileSub}</p><div class="ctas"><button class="cta" data-drop="copylink">${L.copyLink}</button></div>`
-      : `<h2>${L.codeTitle}</h2><a class="cta launch" href="${launchLink()}">${L.launch}</a><p class="small">${L.launchHint}</p>
-        <p class="small" style="margin-top:16px">${L.orCopy}</p><div class="cmd"><code>${CMD}</code><button class="cta ghost" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
+      : `<h2>${L.codeTitle}</h2><p class="way">${L.wayClaude}</p><a class="cta launch" href="${launchLink()}">${L.launch}</a><p class="small">${L.launchHint}</p>
+        <p class="way">${L.wayTerm}</p><p class="small">${L.orCopy}</p><div class="cmd"><code>${CMD}</code><button class="cta ghost" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
   } else if (door === "gpt") {
     const link = `https://${SITE}/?door=gpt&lang=${lang}`;
     const mail = `mailto:?subject=${encodeURIComponent(L.mailSubject)}&body=${encodeURIComponent(L.mailBody(link))}`;
@@ -1356,19 +1419,20 @@ document.addEventListener("drop", async (e) => { if (WRAP) return; e.preventDefa
 /* ---------- Events ---------- */
 document.addEventListener("click", (e) => {
   const mas = e.target.closest(".mascot");
-  if (mas) return poke(mas);
+  if (mas) { SND.play("tap"); return poke(mas); }
   if (!WRAP) {
     const lb = e.target.closest("button[data-lang]"), d = e.target.closest("[data-drop]")?.dataset.drop;
     if (lb) { lang = lb.dataset.lang; showDrop({ door: dropState.door }); }
     else if (d === "copy") copyText(CMD, ".cmd code", t().cmdCopied);
     else if (d === "copylink") copyText(location.href.split("?")[0], "h2", t().linkCopied);
     else if (d === "home") showDrop({});
-    else if (d === "code" || d === "gpt") showDrop({ door: d });
+    else if (d === "code" || d === "gpt") { showDrop({ door: d }); SND.play("click"); }
     return;
   }
   const b = e.target.closest("button");
-  if (b?.dataset.src && !b.disabled) { src = b.dataset.src; idx = 0; build(); }
-  else if (b?.dataset.lang) { lang = b.dataset.lang; build(); }
+  if (b?.dataset.src && !b.disabled) { src = b.dataset.src; idx = 0; build(); SND.play("click"); }
+  else if (b?.dataset.lang) { lang = b.dataset.lang; build(); SND.play("click"); }
+  else if (b?.id === "sound") { SND.set(!SND.on); soundButton(); SND.play("click"); }
   else if (b?.dataset.act) act(b.dataset.act);
   else if (b?.id === "pause") setPaused(!paused);
   else if (e.target.closest("#stage") && !e.target.closest("button, a, label, input, .mascot")) {
