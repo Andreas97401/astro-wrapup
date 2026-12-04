@@ -55,6 +55,7 @@ export class Acc {
     this.to = to;
     this.sessions = new Map();
     this.daily = {};
+    this.dayHours = {}; // day -> prompts per hour, drawn as the year trace (counts only)
     this.hours = Array(24).fill(0);
     this.weekdays = Array(7).fill(0);
     this.projects = new Map();
@@ -115,6 +116,7 @@ export class Acc {
     this.daily[dayKey(d)] = (this.daily[dayKey(d)] || 0) + 1;
     const h = d.getHours();
     this.hours[h]++;
+    (this.dayHours[dayKey(d)] ||= Array(24).fill(0))[h]++;
     this.weekdays[d.getDay()]++;
     if (h < 5) c.afterMidnight++;
     if (d.getDay() === 0 || d.getDay() === 6) c.weekend++;
@@ -290,6 +292,7 @@ export class Acc {
       tokens: { ...this.tok, total: tokTotal, estimated: this.estimatedTokens },
       costUSD: Math.round(this.cost * 100) / 100,
       daily: this.daily,
+      dayHours: this.dayHours,
       hours: this.hours,
       weekdays: this.weekdays,
       projects: [...this.projects]

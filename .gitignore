@@ -2,3 +2,4 @@ node_modules/
 astro-wrapup-*.html
 docs/_*.html
 .DS_Store
+tmp/

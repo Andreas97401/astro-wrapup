@@ -6,14 +6,16 @@
 <title>Astro Wrap-Up</title>
 <meta name="color-scheme" content="dark">
 <style>
+/*__FONTS__*/
 :root {
-  --night: #0b1026;
+  --night: #0f0d1c;
   --ink: #17122e;
   --sand: #f5ebdd;
   --claude: #e07a55;
   --gpt: #19b88f;
-  --round: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", system-ui, -apple-system, sans-serif;
-  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --round: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: var(--night); color: #fff; font-family: var(--text); -webkit-font-smoothing: antialiased; }
@@ -42,7 +44,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 .progress i { flex: 1; height: 3px; border-radius: 3px; background: #ffffff38; overflow: hidden; }
 .progress i b { display: block; height: 100%; width: 0; background: #fff; }
 .progress i.done b { width: 100%; }
-.brand { position: absolute; top: 28px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; z-index: 4; font: 700 12px/1 var(--round); letter-spacing: .02em; opacity: .85; }
+.brand { position: absolute; top: 28px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; z-index: 4; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
 .brand span { display: flex; align-items: center; gap: 6px; }
 .brand svg { width: 18px; height: 18px; }
 /* Laptop and desktop: a landscape card, the story on the left, Astro on the right, arrows to move. */
@@ -62,20 +64,20 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 .slide.nosay .say, .cut { display: none !important; }
 .slide.full { padding-bottom: 36px; }
 .slide.on { opacity: 1; visibility: visible; transition: opacity .45s ease; z-index: 2; }
-.slide::after { content: ""; position: absolute; inset: -20%; pointer-events: none; z-index: -1; opacity: .35; mix-blend-mode: overlay;
-  background: radial-gradient(60% 40% at 80% 10%, #fff6, transparent 70%), radial-gradient(50% 35% at 10% 90%, #0006, transparent 70%); }
-.bg-night { background: radial-gradient(120% 80% at 70% 0%, #2b1f7a 0%, #141045 45%, #0b1026 100%); }
-.bg-violet { background: linear-gradient(160deg, #4b25c9 0%, #7b3fe4 55%, #c25cf2 100%); }
-.bg-pink { background: linear-gradient(165deg, #a3175c 0%, #e2457f 60%, #ff8a7a 100%); }
-.bg-orange { background: linear-gradient(160deg, #b8360c 0%, #f06a28 55%, #ffb347 100%); }
-.bg-teal { background: linear-gradient(165deg, #064e4a 0%, #0f8a78 55%, #3fd6ae 100%); }
-.bg-blue { background: linear-gradient(160deg, #142a7a 0%, #2f5be0 60%, #6aa8ff 100%); }
-.bg-sand { background: linear-gradient(170deg, #fbf3e8 0%, #f2e3cf 100%); color: var(--ink); }
-.bg-plum { background: linear-gradient(165deg, #2a0f3d 0%, #5c1e6e 55%, #a83a8c 100%); }
-.bg-duel { background: linear-gradient(90deg, #7a2f17 0%, #2a1840 50%, #0d5a48 100%); }
+/* Flat colour fields, one per slide, each with one tonal shape cut by the edge. */
+.slide::after { content: ""; position: absolute; pointer-events: none; z-index: -1; background: #00000024; }
+.bg-night { background: #15122b; } .bg-night::after { width: 78cqi; height: 78cqi; right: -30cqi; top: -22cqi; border-radius: 50%; background: none; box-shadow: inset 0 0 0 9cqi #ffffff0d; }
+.bg-violet { background: #3d2fd0; } .bg-violet::after { width: 70cqi; height: 70cqi; left: -26cqi; bottom: -18cqi; clip-path: polygon(50.0% 0.0%,58.0% 20.1%,75.0% 6.7%,71.9% 28.1%,93.3% 25.0%,79.9% 42.0%,100.0% 50.0%,79.9% 58.0%,93.3% 75.0%,71.9% 71.9%,75.0% 93.3%,58.0% 79.9%,50.0% 100.0%,42.0% 79.9%,25.0% 93.3%,28.1% 71.9%,6.7% 75.0%,20.1% 58.0%,0.0% 50.0%,20.1% 42.0%,6.7% 25.0%,28.1% 28.1%,25.0% 6.7%,42.0% 20.1%); background: #ffffff1a; }
+.bg-pink { background: #e0306b; } .bg-pink::after { width: 60cqi; height: 60cqi; right: -18cqi; top: -14cqi; clip-path: polygon(50.0% 0.0%,58.0% 20.1%,75.0% 6.7%,71.9% 28.1%,93.3% 25.0%,79.9% 42.0%,100.0% 50.0%,79.9% 58.0%,93.3% 75.0%,71.9% 71.9%,75.0% 93.3%,58.0% 79.9%,50.0% 100.0%,42.0% 79.9%,25.0% 93.3%,28.1% 71.9%,6.7% 75.0%,20.1% 58.0%,0.0% 50.0%,20.1% 42.0%,6.7% 25.0%,28.1% 28.1%,25.0% 6.7%,42.0% 20.1%); }
+.bg-orange { background: #e4521b; } .bg-orange::after { width: 82cqi; height: 82cqi; right: -34cqi; top: -26cqi; border-radius: 50%; background: #ffffff26; }
+.bg-teal { background: #c6e33d; color: var(--ink); } .bg-teal::after { width: 46cqi; height: 50cqi; right: -8cqi; top: 22%; background: repeating-linear-gradient(180deg, #17122e1f 0 5cqi, transparent 5cqi 10cqi); border-radius: 3cqi 0 0 3cqi; }
+.bg-blue { background: #1f4fd6; } .bg-blue::after { width: 74cqi; height: 74cqi; left: -30cqi; bottom: -24cqi; border-radius: 50%; background: #ffffff1c; }
+.bg-sand { background: #efe7d8; color: var(--ink); } .bg-sand::after { width: 46cqi; height: 50cqi; right: -8cqi; top: 16%; background: repeating-linear-gradient(180deg, #17122e14 0 5cqi, transparent 5cqi 10cqi); border-radius: 3cqi 0 0 3cqi; }
+.bg-plum { background: #d2b934; color: var(--ink); } .bg-plum::after { width: 66cqi; height: 66cqi; right: -24cqi; bottom: 18%; clip-path: polygon(50.0% 0.0%,58.0% 20.1%,75.0% 6.7%,71.9% 28.1%,93.3% 25.0%,79.9% 42.0%,100.0% 50.0%,79.9% 58.0%,93.3% 75.0%,71.9% 71.9%,75.0% 93.3%,58.0% 79.9%,50.0% 100.0%,42.0% 79.9%,25.0% 93.3%,28.1% 71.9%,6.7% 75.0%,20.1% 58.0%,0.0% 50.0%,20.1% 42.0%,6.7% 25.0%,28.1% 28.1%,25.0% 6.7%,42.0% 20.1%); background: #17122e1c; }
+.bg-duel { background: linear-gradient(90deg, #c4532d 50%, #0e6e57 50%); } .bg-duel::after { display: none; }
 
-.kicker { font: 800 12px/1 var(--round); letter-spacing: .14em; text-transform: uppercase; opacity: .78; margin-bottom: 14px; }
-h1, .big { font-family: var(--round); font-weight: 850; letter-spacing: -.035em; line-height: .95; }
+.kicker { font: 600 11.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .8; margin-bottom: 14px; }
+h1, .big { font-family: var(--round); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
 h1 { font-size: clamp(30px, 11cqi, 52px); }
 .big { font-size: clamp(54px, 22cqi, 104px); font-variant-numeric: tabular-nums; }
 .mid { font: 800 clamp(26px, 9cqi, 40px)/1.02 var(--round); letter-spacing: -.03em; }
@@ -96,7 +98,7 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 /* Lists */
 .list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 18px; }
 .list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: #ffffff1c; backdrop-filter: blur(6px); }
-.bg-sand .list li { background: #17122e0d; }
+.bg-sand .list li, .bg-teal .list li, .bg-plum .list li { background: #17122e0d; }
 .list li:first-child { background: #fff; color: var(--ink); }
 .list .n { font: 850 20px/1 var(--round); opacity: .5; }
 .list .t { font: 750 16px/1.15 var(--round); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -147,13 +149,13 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .chip { padding: 8px 13px; border-radius: 999px; background: #ffffff22; font: 700 14px/1 var(--round); }
-.bg-sand .chip { background: #17122e12; }
+.bg-sand .chip, .bg-teal .chip, .bg-plum .chip { background: #17122e12; }
 .chip.hot { background: var(--ink); color: #fff; }
 .chip small { opacity: .6; margin-left: 5px; font-weight: 600; font-size: 11.5px; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .stat { padding: 13px 14px; border-radius: 18px; background: #ffffff1c; }
-.bg-sand .stat { background: #17122e0d; }
+.bg-sand .stat, .bg-teal .stat, .bg-plum .stat { background: #17122e0d; }
 .stat b { display: block; font: 850 clamp(22px, 7.5cqi, 30px)/1 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat b.long { font-size: clamp(15px, 4.6cqi, 19px); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .stat b:not(.long) { white-space: nowrap; overflow-wrap: normal; }
@@ -192,8 +194,8 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .mascot { position: absolute; right: 12px; bottom: 10px; width: clamp(84px, 28cqi, 132px); height: clamp(84px, 28cqi, 132px); z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mascot.center { position: relative; right: auto; bottom: auto; width: clamp(120px, 40cqi, 176px); height: clamp(120px, 40cqi, 176px); margin: 0 auto; }
 .mascot.lg { width: clamp(140px, 50cqi, 220px); height: clamp(140px, 50cqi, 220px); }
-.say { position: absolute; right: clamp(90px, 28cqi, 132px); bottom: clamp(66px, 22cqi, 104px); max-width: min(196px, 52cqi); min-height: 38px; padding: 10px 13px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink);
-  font: 650 13px/1.3 var(--round); box-shadow: 0 12px 30px -10px #0008; opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 100% 100%; z-index: 4; pointer-events: none; }
+.say { position: absolute; right: clamp(90px, 28cqi, 132px); bottom: clamp(66px, 22cqi, 104px); max-width: min(196px, 52cqi); min-height: 38px; padding: 10px 13px; border-radius: 12px 12px 3px 12px; background: #fff; color: var(--ink);
+  font: 550 13px/1.3 var(--round); box-shadow: 0 0 0 1.5px #17122e, 3px 4px 0 #17122e; opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 100% 100%; z-index: 4; pointer-events: none; }
 .still .say { opacity: 1; transform: none; }
 .say.show { animation: pop .45s cubic-bezier(.2, 1.5, .3, 1) forwards; }
 @keyframes pop { to { opacity: 1; transform: none; } }
@@ -786,7 +788,7 @@ function slidesFor(src) {
   if (src === "both") {
     const pc = C.counts.prompts, pg = G.counts.prompts, tot = Math.max(1, pc + pg);
     const main = pc >= pg ? "claude" : "gpt", pct = Math.round((Math.max(pc, pg) / tot) * 100);
-    add("bg-duel", pct > 80 ? "happy" : "excited", `
+    add("bg-night", pct > 80 ? "happy" : "excited", `
       <p class="kicker in">${L.mainKick}</p>
       <div class="big in" style="color:${main === "claude" ? "#ffb59a" : "#8ff0d2"}">${L[main]}</div>
       <p class="sub in">${L.mainSub(L[main], pct)}</p>
@@ -858,7 +860,7 @@ function slidesFor(src) {
     return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${h === D.peak ? "#ffd36b" : "#fff"}" stroke-opacity="${h === D.peak ? 1 : 0.35 + 0.65 * (v / max)}" stroke-width="7" stroke-linecap="round"/>`;
   }).join("");
   const night = D.clock === "night";
-  add("bg-plum", night ? "sleep" : "happy", `
+  add(night ? "bg-blue" : "bg-orange", night ? "sleep" : "happy", `
     <p class="kicker in">${L.clockKick}</p>
     <h1 class="in">${L.clockTypes[D.clock]}</h1>
     <svg class="clock in" viewBox="0 0 200 200">${bars}
@@ -1125,7 +1127,7 @@ function go(i, keep) {
   document.querySelector(".arrow.prev").disabled = idx === 0;
   document.querySelector(".arrow.next").disabled = idx === deck.length - 1;
   document.querySelectorAll(".progress i").forEach((el, k) => { el.classList.toggle("done", k < idx); el.querySelector("b").style.width = k < idx ? "100%" : "0"; });
-  $("stage").classList.toggle("light", deck[idx]?.bg === "bg-sand");
+  $("stage").classList.toggle("light", ["bg-sand", "bg-teal", "bg-plum"].includes(deck[idx]?.bg));
   elapsed = 0;
   startedAt = performance.now();
   const cur = document.querySelector(`.slide[data-i="${idx}"]`);
@@ -1170,12 +1172,9 @@ function countUp(slide) {
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); }
 
 /* ---------- Share image (canvas, 1080x1920) ---------- */
-const STARS = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 2.6, Math.random() * 0.5]);
 function paintBg(x, W, H, c1, c2, c3) {
-  const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, c1); g.addColorStop(.55, c2); g.addColorStop(1, c3);
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (const [a, b, r, o] of STARS) { x.fillStyle = `rgba(255,255,255,${o})`; x.beginPath(); x.arc(a * W, b * H, r, 0, 7); x.fill(); }
+  x.fillStyle = c2; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.arc(W * 0.92, H * 0.06, W * 0.42, 0, 7); x.fill();
 }
 async function shareImage() {
   const W = 1080, H = 1920, cv = document.createElement("canvas");
@@ -1185,8 +1184,8 @@ async function shareImage() {
 }
 function drawCard(x, W, H, bounce = 0) {
   const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D;
-  paintBg(x, W, H, "#2b1f7a", "#5b33d6", "#c25cf2");
-  const font = (w, px) => `${w} ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+  paintBg(x, W, H, "#3d2fd0", "#3d2fd0", "#3d2fd0");
+  const font = (w, px) => `${w} ${px}px Geist, system-ui, sans-serif`;
   drawAstro(x, W / 2 - 180, 170 - bounce, 360);
   x.fillStyle = "#fff"; x.textAlign = "center";
   x.font = font(700, 40); x.globalAlpha = .85; x.fillText(L.shareTitle(WRAP.year, s.name), W / 2, 640); x.globalAlpha = 1;
@@ -1206,16 +1205,16 @@ const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
 function videoScenes() {
   const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D, hide = document.body.classList.contains("hide-names");
   const out = [
-    { c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
-    { c: ["#3b1f8f", "#7b3fe4", "#b05cf0"], kick: L.convKick, num: S.counts.prompts, sub: L.promptN(S.counts.prompts) },
-    { c: ["#a8341a", "#e5672e", "#f7a14a"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit(Math.round(D.hours)) },
-    { c: ["#123a9c", "#2f6be0", "#62a8ff"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels), D.novels)) },
-    { c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: L.calKick, num: D.streak.n, sub: L.streak(D.streak.n) },
+    { c: ["#15122b", "#15122b", "#15122b"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
+    { c: ["#3d2fd0", "#3d2fd0", "#3d2fd0"], kick: L.convKick, num: S.counts.prompts, sub: L.promptN(S.counts.prompts) },
+    { c: ["#e4521b", "#e4521b", "#e4521b"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit(Math.round(D.hours)) },
+    { c: ["#1f4fd6", "#1f4fd6", "#1f4fd6"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels), D.novels)) },
+    { c: ["#e0306b", "#e0306b", "#e0306b"], kick: L.calKick, num: D.streak.n, sub: L.streak(D.streak.n) },
   ];
-  if (S.projects[0] && !hide) out.push({ c: ["#7a5a2e", "#c9955a", "#f1d3a6"], kick: L.projKick, text: S.projects[0].name, sub: `${nf(S.projects[0].prompts)} ${L.promptN(S.projects[0].prompts)}` });
-  else if (S.tools[0]) out.push({ c: ["#0d5b52", "#1b9a85", "#45d6b4"], kick: L.toolKick, text: S.tools[0].name, sub: plain(L.toolSub(nf(S.tools[0].count))) });
-  if (S.boss) out.push({ c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: plain(L.bossKick), num: S.boss.count, sub: L.bossUnit });
-  out.push({ c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: L.perKick, text: L.per[D.persona][0], sub: L.per[D.persona][1], confetti: true });
+  if (S.projects[0] && !hide) out.push({ c: ["#0e6e57", "#0e6e57", "#0e6e57"], kick: L.projKick, text: S.projects[0].name, sub: `${nf(S.projects[0].prompts)} ${L.promptN(S.projects[0].prompts)}` });
+  else if (S.tools[0]) out.push({ c: ["#0e6e57", "#0e6e57", "#0e6e57"], kick: L.toolKick, text: S.tools[0].name, sub: plain(L.toolSub(nf(S.tools[0].count))) });
+  if (S.boss) out.push({ c: ["#e0306b", "#e0306b", "#e0306b"], kick: plain(L.bossKick), num: S.boss.count, sub: L.bossUnit });
+  out.push({ c: ["#15122b", "#15122b", "#15122b"], kick: L.perKick, text: L.per[D.persona][0], sub: L.per[D.persona][1], confetti: true });
   return out;
 }
 function wrapLines(x, txt, maxW) {
@@ -1229,7 +1228,7 @@ const ease = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
 const CONF = Array.from({ length: 90 }, () => [Math.random(), Math.random() * 0.4, (Math.random() - 0.5) * 0.3, ["#ffd36b", "#ff6b8b", "#7b6cf6", "#3fd6ae", "#fff", "#e07a55"][Math.floor(Math.random() * 6)], Math.random() * 6]);
 function drawScene(x, W, H, sc, p, el) {
   paintBg(x, W, H, ...sc.c);
-  const font = (w, px) => `${w} ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+  const font = (w, px) => `${w} ${px}px Geist, system-ui, sans-serif`;
   const inP = ease(p / 0.22), out = p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1;
   x.save(); x.globalAlpha = out; x.translate(0, (1 - inP) * 140);
   x.fillStyle = "#fff"; x.textAlign = "center";
@@ -1287,7 +1286,7 @@ async function recordVideo() {
 }
 function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
   let size = px;
-  do { x.font = `${w} ${size}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; size -= 4; } while (x.measureText(txt).width > maxW && size > 20);
+  do { x.font = `${w} ${size}px Geist, system-ui, sans-serif`; size -= 4; } while (x.measureText(txt).width > maxW && size > 20);
   x.textAlign = align; x.fillText(txt, X, Y);
 }
 function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }

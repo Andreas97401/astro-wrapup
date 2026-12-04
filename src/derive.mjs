@@ -24,6 +24,8 @@ export function merge(a, b) {
   for (const k of new Set([...Object.keys(a.counts), ...Object.keys(b.counts)])) counts[k] = k === "longestPrompt" ? Math.max(a.counts[k] || 0, b.counts[k] || 0) : (a.counts[k] || 0) + (b.counts[k] || 0);
   const daily = { ...a.daily };
   for (const [k, v] of Object.entries(b.daily)) daily[k] = (daily[k] || 0) + v;
+  const dayHours = {};
+  for (const src of [a.dayHours || {}, b.dayHours || {}]) for (const [k, v] of Object.entries(src)) { const t = (dayHours[k] ||= Array(24).fill(0)); v.forEach((n, h) => (t[h] += n)); }
   const tok = {};
   for (const k of ["input", "output", "cacheRead", "cacheWrite", "total"]) tok[k] = a.tokens[k] + b.tokens[k];
   tok.estimated = a.tokens.estimated || b.tokens.estimated;
@@ -35,7 +37,7 @@ export function merge(a, b) {
   return {
     label: "both", first: Math.min(a.first, b.first), last: Math.max(a.last, b.last),
     sessions: a.sessions + b.sessions, activeMinutes: a.activeMinutes + b.activeMinutes, counts, tokens: tok,
-    costUSD: a.costUSD, daily, hours: a.hours.map((v, i) => v + b.hours[i]), weekdays: a.weekdays.map((v, i) => v + b.weekdays[i]),
+    costUSD: a.costUSD, daily, dayHours, hours: a.hours.map((v, i) => v + b.hours[i]), weekdays: a.weekdays.map((v, i) => v + b.weekdays[i]),
     projects: mergeTop(a.projects, b.projects, "prompts").slice(0, 5), tools: mergeTop(a.tools, b.tools).slice(0, 6),
     models: [...a.models, ...b.models].sort((p, q) => q.tokens - p.tokens || q.replies - p.replies).slice(0, 5),
     slash: mergeTop(a.slash, b.slash).slice(0, 3), repeats: mergeTop(a.repeats, b.repeats).slice(0, 3), words: mergeTop(a.words, b.words).slice(0, 30),
