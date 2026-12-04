@@ -1,0 +1,2 @@
+masc-1.mp3 to masc-4.mp3: "Interface Sounds" by Kenney (www.kenney.nl), Creative Commons Zero (CC0), converted to mono MP3.
+The same tap sounds as Astro in the notch. Every other sound is synthesized in the page (src/template.html, "Sounds").

@@ -18,7 +18,9 @@ export function render(data) {
   // Geist and Geist Mono (SIL Open Font License, src/fonts/OFL.txt), inlined so the page works offline.
   const fonts = `@font-face { font-family: "Geist"; src: url(data:font/woff2;base64,${font("Geist.woff2")}) format("woff2"); font-weight: 100 900; font-display: block; }
 @font-face { font-family: "Geist Mono"; src: url(data:font/woff2;base64,${font("GeistMono.woff2")}) format("woff2"); font-weight: 100 900; font-display: block; }`;
-  return tpl.replace("/*__FONTS__*/", () => fonts).replace("/*__DATA__*/null", () => json).replace("/*__DERIVE__*/", () => derive);
+  // Astro's tap sounds: Kenney's "Interface Sounds" (CC0, src/sounds/CREDITS.txt), the same ones as in the notch.
+  const sounds = JSON.stringify(Object.fromEntries([1, 2, 3, 4].map((i) => [`masc-${i}`, fs.readFileSync(path.join(HERE, "sounds", `masc-${i}.mp3`)).toString("base64")])));
+  return tpl.replace("/*__FONTS__*/", () => fonts).replace("/*__SOUNDS__*/null", () => sounds).replace("/*__DATA__*/null", () => json).replace("/*__DERIVE__*/", () => derive);
 }
 
 // Replaces project names with neutral labels, for a file you plan to share.

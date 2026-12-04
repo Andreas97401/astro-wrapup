@@ -307,7 +307,7 @@ async function functional(screen) {
   const where = `functions ${tag(screen)}`;
   await open(SETS.demo, screen, "?lang=fr");
   await ev(PAGE_LIB);
-  await ev(`window.__osc = 0; const _osc = AudioContext.prototype.createOscillator; AudioContext.prototype.createOscillator = function () { __osc++; return _osc.call(this); };`);
+  await ev(`window.__osc = 0; const _osc = AudioContext.prototype.createBufferSource; AudioContext.prototype.createBufferSource = function () { __osc++; return _osc.call(this); };`);
   await ev(`window.__dl = []; const _c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { __dl.push(this.download); return; } return _c.call(this); };`);
   await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] }).catch(() => {});
   const center = async (sel) => ev(`(() => { const r = document.querySelector('${sel}')?.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; })()`);
