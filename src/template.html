@@ -445,7 +445,8 @@ const T = {
     seeDemo: "See an example first", back: "Back",
     trust: "Nothing is uploaded. Open source code on GitHub.",
     codeTitle: "One click",
-    launch: "▶ Open in Claude Code", launchHint: "Claude Code opens in a temporary folder and asks if you trust it: choose Yes. The command is already typed: press Enter.",
+    launch: "▶ Open in Claude Code", launchHint: "Claude Code opens in a temporary folder: choose Yes, press Enter, then allow the command.",
+    launchPrompt: (c) => `Open my Astro Wrap-Up: run exactly this command, then give me the path of the page and my headline numbers. ${c}`,
     orCopy: "No Claude Code (Codex, other)? Copy the command into your Terminal:",
     copyCmd: "Copy", cmdCopied: "Copied. Paste it in your Terminal.",
     codeHints: ["\"command not found\"? Install Node from nodejs.org, then run it again.", "Only the claude.ai website or app? Go back and take the other door."],
@@ -594,7 +595,8 @@ const T = {
     seeDemo: "Voir un exemple d'abord", back: "Retour",
     trust: "Rien n'est envoyé. Code ouvert sur GitHub.",
     codeTitle: "Un clic",
-    launch: "▶ Lancer dans Claude Code", launchHint: "Claude Code s'ouvre dans un dossier temporaire et demande si tu lui fais confiance : choisis Yes. La commande est déjà tapée : appuie sur Entrée.",
+    launch: "▶ Lancer dans Claude Code", launchHint: "Claude Code s'ouvre dans un dossier temporaire : choisis Yes, appuie sur Entrée, puis autorise la commande.",
+    launchPrompt: (c) => `Ouvre mon Astro Wrap-Up : lance exactement cette commande, puis donne-moi le chemin de la page et mes chiffres clés. ${c}`,
     orCopy: "Pas Claude Code (Codex, autre) ? Copie la commande dans ton Terminal :",
     copyCmd: "Copier", cmdCopied: "Copié. Colle-la dans ton Terminal.",
     codeHints: ["« command not found » ? Installe Node sur nodejs.org, puis relance.", "Seulement le site ou l'appli Claude ? Reviens et prends l'autre porte."],
@@ -1150,10 +1152,11 @@ async function act(a) {
 /* ---------- Web mode: drop your files, everything parsed in this page ---------- */
 let dropState = {};
 const CMD = "npx -y github:Andreas97401/astro-wrapup";
-// Official Claude Code deep link: opens a terminal with the prompt pre-filled, never submitted. "!" runs it as a shell command.
+// Official Claude Code deep link: opens a terminal with the prompt pre-filled, never submitted.
+// A pre-filled "!" does not switch to shell mode, so the prompt asks Claude to run the command.
 // It opens in a temp folder, never the home folder, so the "trust this folder?" check is about an empty place.
 const LAUNCH_DIR = /Windows/.test(navigator.userAgent) ? "C:\\Users\\Public" : "/tmp";
-const LAUNCH = "claude-cli://open?q=" + encodeURIComponent(`! ${CMD} --tmp`) + "&cwd=" + encodeURIComponent(LAUNCH_DIR);
+const launchLink = () => "claude-cli://open?q=" + encodeURIComponent(t().launchPrompt(`${CMD} --tmp --lang ${lang}`)) + "&cwd=" + encodeURIComponent(LAUNCH_DIR);
 const KEEP = /\.(jsonl|json|zip)$/i;
 const isPhone = () => matchMedia("(pointer: coarse)").matches && innerWidth < 820;
 function showDrop(state = dropState) {
@@ -1175,7 +1178,7 @@ function showDrop(state = dropState) {
   } else if (door === "code") {
     body = `${back}<div class="mascot center sm">${astro("happy")}</div>` + (isPhone()
       ? `<h2>${L.mobileTitle}</h2><p class="sub">${L.mobileSub}</p><div class="ctas"><button class="cta" data-drop="copylink">${L.copyLink}</button></div>`
-      : `<h2>${L.codeTitle}</h2><a class="cta launch" href="${LAUNCH}">${L.launch}</a><p class="small">${L.launchHint}</p>
+      : `<h2>${L.codeTitle}</h2><a class="cta launch" href="${launchLink()}">${L.launch}</a><p class="small">${L.launchHint}</p>
         <p class="small" style="margin-top:16px">${L.orCopy}</p><div class="cmd"><code>${CMD}</code><button class="cta ghost" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
   } else if (door === "gpt") {
     const link = `https://${SITE}/?door=gpt&lang=${lang}`;
