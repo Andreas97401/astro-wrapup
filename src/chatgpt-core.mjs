@@ -2,7 +2,7 @@
 
 export function parseConversations(raw) {
   const data = JSON.parse(raw);
-  if (!Array.isArray(data)) throw new Error("This does not look like a ChatGPT conversations.json");
+  if (!Array.isArray(data)) throw new Error("This does not look like a conversations.json export");
   return data;
 }
 

@@ -4,6 +4,7 @@ import { Acc } from "./acc.mjs";
 import { claudeSeen, claudeFile } from "./claude-core.mjs";
 import { codexFile } from "./codex-core.mjs";
 import { parseConversations, ingestConversations } from "./chatgpt-core.mjs";
+import { isClaudeAi, ingestClaudeAi } from "./claudeai-core.mjs";
 import { streamLines } from "./lines.mjs";
 import { readZipEntry } from "./unzip.mjs";
 
@@ -15,12 +16,15 @@ const CONVERSATIONS = (name) => /(^|\/)conversations\.json$/.test(name);
 const pathOf = (f) => f.webkitRelativePath || f.name || "file";
 const baseOf = (f) => pathOf(f).split(/[\\/]/).pop().toLowerCase();
 
-// "claude" | "codex" | "chatgpt" | "zip" | null, decided from the first 64 KB, not the name.
+// "claude" | "codex" | "chatgpt" | "claudeai" | "zip" | null, decided from the first 64 KB, not the name.
 export async function detectKind(file) {
   const head = await file.slice(0, HEAD).text();
   if (head.startsWith("PK\u0003\u0004")) return "zip";
   const t = head.trimStart();
-  if (t.startsWith("[")) return baseOf(file) === "conversations.json" || head.includes('"mapping"') ? "chatgpt" : null;
+  if (t.startsWith("[")) {
+    if (head.includes('"chat_messages"')) return "claudeai";
+    return baseOf(file) === "conversations.json" || head.includes('"mapping"') ? "chatgpt" : null;
+  }
   if (!t.startsWith("{")) return null;
   const rows = head.split(/\r\n|\r|\n/);
   if (file.size > HEAD) rows.pop(); // last line may be cut
@@ -49,10 +53,10 @@ async function feedLines(file, reader) {
 // files: File/Blob objects (with .name, maybe .webkitRelativePath).
 // Returns { claude, gpt, found }: claude and gpt are Acc.finish() results or null, built like bin/wrapup.mjs
 // (Claude in one Acc, Codex + ChatGPT in another, calendar year unless all).
-// found: { claude, codex, chatgpt } file counts, skipped: [names], errors: [{ name, error }].
+// found: { claude, codex, chatgpt, claudeai } file counts (claude.ai exports go with Claude), skipped: [names], errors: [{ name, error }].
 export async function wrapFromFiles(files, { year = new Date().getFullYear(), all = false, onProgress } = {}) {
   const range = all ? {} : { from: new Date(year, 0, 1).getTime(), to: new Date(year + 1, 0, 1).getTime() - 1 };
-  const found = { claude: 0, codex: 0, chatgpt: 0, skipped: [], errors: [] };
+  const found = { claude: 0, codex: 0, chatgpt: 0, claudeai: 0, skipped: [], errors: [] };
   const groups = { claude: [], codex: [], chatgpt: [] };
   const list = [...files].sort((x, y) => (pathOf(x) < pathOf(y) ? -1 : pathOf(x) > pathOf(y) ? 1 : 0));
   for (const f of list) {
@@ -63,7 +67,7 @@ export async function wrapFromFiles(files, { year = new Date().getFullYear(), al
       found.errors.push({ name: pathOf(f), error: String(e?.message || e) });
       continue;
     }
-    if (kind === "zip") kind = "chatgpt";
+    if (kind === "zip" || kind === "claudeai") kind = "chatgpt"; // exports: Claude or ChatGPT is decided once read
     if (kind) groups[kind].push(f);
     else found.skipped.push(pathOf(f));
   }
@@ -81,20 +85,25 @@ export async function wrapFromFiles(files, { year = new Date().getFullYear(), al
     step();
   };
 
-  const a = new Acc(range);
+  const a = new Acc(range), b = new Acc(range);
   const seen = claudeSeen();
   for (const f of groups.claude) await guard(f, "claude", () => feedLines(f, claudeFile(a, seen, pathOf(f))));
 
-  const b = new Acc(range);
   const seenSessions = new Set();
   for (const f of groups.codex) await guard(f, "codex", () => feedLines(f, codexFile(b, seenSessions, pathOf(f))));
   for (const f of groups.chatgpt) {
+    let kind = "chatgpt";
     await guard(f, "chatgpt", async () => {
       const head = await f.slice(0, 4).text();
       const raw = head.startsWith("PK\u0003\u0004") ? await readZipEntry(f, CONVERSATIONS) : await f.text();
       if (raw == null) throw new Error("No conversations.json in this zip");
-      ingestConversations(b, parseConversations(raw));
+      const convs = parseConversations(raw);
+      if (isClaudeAi(convs)) {
+        kind = "claudeai";
+        ingestClaudeAi(a, convs);
+      } else ingestConversations(b, convs);
     });
+    if (kind === "claudeai" && found.chatgpt) found.chatgpt--, found.claudeai++;
   }
 
   return { claude: a.finish("Claude"), gpt: b.finish("GPT"), found };

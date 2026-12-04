@@ -9,7 +9,7 @@ import readline from "node:readline/promises";
 import { Acc } from "../src/acc.mjs";
 import { collectClaude } from "../src/claude.mjs";
 import { collectCodex } from "../src/codex.mjs";
-import { collectChatGPT } from "../src/chatgpt.mjs";
+import { collectExport } from "../src/chatgpt.mjs";
 import { render, anonymize } from "../src/render.mjs";
 import { demoStats } from "../src/demo.mjs";
 
@@ -24,21 +24,23 @@ const HELP = `
     --lang <fr|en>               Language (default: your system language)
     --year <YYYY>                Year to wrap (default: this year)
     --all                        Use your whole history instead of one year
-    --chatgpt <path>             Add a ChatGPT export (zip, folder or conversations.json)
+    --export <path>              Add a claude.ai or ChatGPT export (zip, folder or conversations.json).
+                                 Repeat it to add both. --chatgpt still works.
     --out <file>                 Where to write the page (default: ./astro-wrapup-<year>.html)
     --tmp                        Write the page to the system temp folder instead
     --anonymize                  Replace project names and drop top words (for sharing the file)
     --json                       Print the stats as JSON instead of writing a page
     --demo                       Use fake data, to preview the page
     --no-open                    Do not open the browser
-    --no-ask                     Do not offer to add a ChatGPT export
+    --no-ask                     Do not offer to add a claude.ai or ChatGPT export
     -h, --help                   Show this help
 
-  Reads ~/.claude/projects (Claude Code) and ~/.codex/sessions (Codex) locally.
+  Reads ~/.claude/projects (Claude Code) and ~/.codex/sessions (Codex) locally,
+  plus any claude.ai or ChatGPT export you add.
 `;
 
 function parse(argv) {
-  const o = { open: true };
+  const o = { open: true, exports: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => argv[++i];
@@ -47,7 +49,7 @@ function parse(argv) {
     else if (a === "--lang") o.lang = next();
     else if (a === "--year") o.year = Number(next());
     else if (a === "--all") o.all = true;
-    else if (a === "--chatgpt") o.chatgpt = next();
+    else if (a === "--export" || a === "--chatgpt") o.exports.push(next());
     else if (a === "--out") o.out = next();
     else if (a === "--tmp") o.tmp = true;
     else if (a === "--anonymize") o.anonymize = true;
@@ -71,22 +73,24 @@ function bar(label) {
   };
 }
 
-// Dragging a file into a terminal pastes its path, so this is the easiest way to add ChatGPT.
-async function askChatGPT(fr) {
+// Dragging a file into a terminal pastes its path, so this is the easiest way to add an export.
+async function askExports(fr) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   rl.on("SIGINT", () => process.exit(130));
+  const out = [];
   try {
     for (;;) {
-      const raw = await rl.question(fr
-        ? "\n  Tu utilises aussi ChatGPT ? Glisse ton export (.zip) ici puis Entrée. Juste Entrée pour passer.\n  > "
-        : "\n  Also use ChatGPT? Drag your export (.zip) here, then Enter. Just Enter to skip.\n  > ");
+      const raw = await rl.question(out.length
+        ? (fr ? "  Un autre export ? Glisse-le ici, ou Entrée pour finir.\n  > " : "  Another export? Drag it here, or Enter to finish.\n  > ")
+        : (fr ? "\n  Tu utilises aussi claude.ai ou ChatGPT ? Glisse ton export (.zip) ici puis Entrée. Juste Entrée pour passer.\n  > "
+              : "\n  Also use claude.ai or ChatGPT? Drag your export (.zip) here, then Enter. Just Enter to skip.\n  > "));
       const p = raw.trim().replace(/^['"]|['"]$/g, "").replace(/\\ /g, " ").replace(/^~(?=\/)/, os.homedir());
-      if (!p) return null;
-      if (fs.existsSync(p)) return p;
-      console.log(fr ? "  Fichier introuvable, réessaie." : "  File not found, try again.");
+      if (!p) return out;
+      if (fs.existsSync(p)) out.push(p);
+      else console.log(fr ? "  Fichier introuvable, réessaie." : "  File not found, try again.");
     }
   } catch {
-    return null; // input closed (Ctrl+D): go on without ChatGPT
+    return out; // input closed (Ctrl+D): go on with what we have
   } finally {
     rl.close();
   }
@@ -106,16 +110,18 @@ async function main() {
     claude = demoStats(year, "claude");
     gpt = demoStats(year, "gpt");
   } else {
-    const a = new Acc(range);
+    const a = new Acc(range), b = new Acc(range);
     const nC = await collectClaude(a, { onProgress: bar("Claude Code") });
-    claude = a.finish("Claude");
-    const b = new Acc(range);
     const nX = await collectCodex(b, { onProgress: bar("Codex      ") });
-    if (!o.chatgpt && o.ask !== false && process.stdin.isTTY && process.stdout.isTTY) o.chatgpt = await askChatGPT(fr);
-    if (o.chatgpt) collectChatGPT(b, path.resolve(o.chatgpt));
+    if (!o.exports.length && o.ask !== false && process.stdin.isTTY && process.stdout.isTTY) o.exports = await askExports(fr);
+    for (const p of o.exports) {
+      const side = collectExport(path.resolve(p), { claude: a, gpt: b });
+      console.log(`  ${side === "claude" ? "claude.ai" : "ChatGPT"} ✓ ${path.basename(p)}`);
+    }
+    claude = a.finish("Claude");
     gpt = b.finish("GPT");
-    if (!nC && !nX && !o.chatgpt) {
-      console.error(fr ? "\n  Aucun log trouvé (~/.claude/projects, ~/.codex/sessions). Essaie --demo ou --chatgpt <export.zip>." : "\n  No logs found (~/.claude/projects, ~/.codex/sessions). Try --demo or --chatgpt <export.zip>.");
+    if (!nC && !nX && !o.exports.length) {
+      console.error(fr ? "\n  Aucun log trouvé (~/.claude/projects, ~/.codex/sessions). Essaie --demo ou --export <export.zip>." : "\n  No logs found (~/.claude/projects, ~/.codex/sessions). Try --demo or --export <export.zip>.");
       process.exit(1);
     }
   }

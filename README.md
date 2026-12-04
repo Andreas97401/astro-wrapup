@@ -8,9 +8,12 @@
 
 | You use | What to do |
 |---|---|
-| **Claude Code or Codex** | Paste `npx -y github:Andreas97401/astro-wrapup` in your Terminal. It finds your history by itself, then offers to add a ChatGPT export. |
-| **ChatGPT** | Ask for your export (Settings, Data controls, Export data), then drop the zip on the page. It is read inside the page, nothing is uploaded. |
-| **Both** | Run the command, and drag your ChatGPT zip into the Terminal when it asks. |
+| **Claude Code or Codex** (terminal) | Paste `npx -y github:Andreas97401/astro-wrapup` in your Terminal. It finds your history by itself, then offers to add your exports. |
+| **Claude** (claude.ai, website or app) | Ask for your export (Settings, Privacy, Export data, on the website or desktop app), then drop the zip on the page. |
+| **ChatGPT** | Ask for your export (Settings, Data controls, Export data), then drop the zip on the page. |
+| **Several** | Run the command and drag your zips into the Terminal when it asks, or drop all the zips on the page at once. |
+
+Zips are read inside the page or on your computer: nothing is uploaded.
 
 Already living in Claude Code? There is also a plugin: `/plugin install astro-wrapup --marketplace Andreas97401/astro-wrapup`, then `/astro-wrapup:wrapup`.
 
@@ -52,7 +55,8 @@ Claude Code only keeps 30 days of history by default. When that is all there is,
 |---|---|
 | Claude Code | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR`) |
 | Codex | `~/.codex/sessions` (or `$CODEX_HOME`) |
-| ChatGPT | your data export: Settings, Data controls, Export, then `--chatgpt path/to/export.zip` |
+| claude.ai | your data export: Settings, Privacy, Export data, then `--export path/to/export.zip` |
+| ChatGPT | your data export: Settings, Data controls, Export data, then `--export path/to/export.zip` |
 
 Claude Code deletes old transcripts after 30 days by default. To keep a full year next time, set `"cleanupPeriodDays": 400` in `~/.claude/settings.json`.
 
@@ -63,7 +67,7 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 --lang <fr|en>               Language (default: your system language)
 --year <YYYY>                Year to wrap (default: this year)
 --all                        Your whole history
---chatgpt <path>             Add a ChatGPT export (zip, folder or conversations.json)
+--export <path>              Add a claude.ai or ChatGPT export (zip, folder or conversations.json), repeat for both
 --out <file>                 Where to write the page
 --tmp                        Write the page to the system temp folder
 --anonymize                  Rename projects, drop top words
@@ -76,7 +80,7 @@ Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:d
 
 ## Français
 
-**Ton année avec Claude Code et GPT, racontée comme une story.** Commence sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/) : la page te demande quelle IA tu utilises et te montre la seule étape à faire. Claude Code ou Codex : `npx -y github:Andreas97401/astro-wrapup --lang fr` dans le Terminal. ChatGPT : demande ton export, puis dépose le zip sur la page. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
+**Ton année avec Claude Code et GPT, racontée comme une story.** Commence sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/) : la page te demande quelle IA tu utilises et te montre la seule étape à faire. Claude Code ou Codex : `npx -y github:Andreas97401/astro-wrapup --lang fr` dans le Terminal. Claude (le site) ou ChatGPT : demande ton export, puis dépose le zip sur la page. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
 
 ---
 

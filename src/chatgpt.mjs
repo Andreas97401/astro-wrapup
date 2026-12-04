@@ -1,9 +1,10 @@
-// Reads a ChatGPT data export (Settings > Data controls > Export data).
+// Reads a ChatGPT data export (Settings > Data controls > Export data) or a claude.ai one (Settings > Privacy > Export data).
 // Accepts conversations.json, the unzipped folder, or the .zip itself.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseConversations, ingestConversations } from "./chatgpt-core.mjs";
+import { isClaudeAi, ingestClaudeAi } from "./claudeai-core.mjs";
 
 export function loadExport(p) {
   const st = fs.statSync(p);
@@ -21,4 +22,11 @@ export function loadExport(p) {
 
 export function collectChatGPT(acc, file) {
   return ingestConversations(acc, loadExport(file));
+}
+
+// Routes an export to the right side: claude.ai goes with Claude, ChatGPT with GPT.
+export function collectExport(file, { claude, gpt }) {
+  const convs = loadExport(file);
+  if (isClaudeAi(convs)) return ingestClaudeAi(claude, convs), "claude";
+  return ingestConversations(gpt, convs), "gpt";
 }

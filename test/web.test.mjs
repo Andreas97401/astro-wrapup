@@ -47,7 +47,7 @@ test("wrapFromFiles gives the same counts as the node readers", { skip: !HAS_FIL
   assert.equal(g.tokens.cacheRead, 200);
   assert.equal(g.tokens.estimated, true);
   assert.equal(g.projects[0].name, "api");
-  assert.deepEqual(res.found, { claude: 1, codex: 1, chatgpt: 1, skipped: [".DS_Store"], errors: [] });
+  assert.deepEqual(res.found, { claude: 1, codex: 1, chatgpt: 1, claudeai: 0, skipped: [".DS_Store"], errors: [] });
   assert.deepEqual(progress.at(-1), [3, 3]);
 
   const other = await wrapFromFiles([file([jsonl(claudeRows)], "a.jsonl")], { year: 2020 });
