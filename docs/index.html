@@ -26,12 +26,12 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 /* Controls */
 .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 5; }
 .seg { display: flex; padding: 3px; border-radius: 999px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; backdrop-filter: blur(12px); }
-.seg button, .icon { appearance: none; border: 0; background: transparent; color: #fff; font: 600 13px/1 var(--round); padding: 8px 13px; border-radius: 999px; cursor: pointer; opacity: .72; transition: background .2s, opacity .2s, transform .2s; }
+.seg button, .icon { appearance: none; border: 0; background: transparent; color: #fff; font: 600 13px/1 var(--round); padding: 10px 14px; border-radius: 999px; cursor: pointer; opacity: .72; transition: background .2s, opacity .2s, transform .2s; }
 .seg button:hover, .icon:hover { opacity: 1; }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); opacity: 1; }
 .seg button:disabled { opacity: .28; cursor: not-allowed; }
 .seg button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.icon { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; padding: 8px 12px; }
+.icon { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; padding: 10px 13px; }
 .icon[aria-pressed="true"] { background: #fff; color: var(--ink); }
 
 /* Story card */
@@ -48,7 +48,13 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opa
 .nav { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 2fr; z-index: 3; pointer-events: none; }
 .nav div { cursor: pointer; }
 
-.slide { position: absolute; inset: 0; padding: 74px 26px 150px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; overflow: hidden; }
+.slide { position: absolute; inset: 0; padding: 62px 26px 150px; display: flex; flex-direction: column; justify-content: safe center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; overflow: hidden; overflow: clip; }
+/* fitSlide() measures with the entrance animations frozen, then sizes the content to the free space. */
+.share .me { width: 74px; height: 74px; flex: none; }
+@media (max-height: 700px) { .share .me { display: none; } .share .ctas { display: grid; grid-template-columns: 1fr 1fr; } .share .ctas .cta { padding: 10px 8px; font-size: 14px; justify-content: center; text-align: center; } .share .stat { padding: 8px 11px; } .share .stat span { margin-top: 3px; } }
+@media (max-height: 760px) { .share .me { width: 56px; height: 56px; } .share .stats { gap: 8px; margin-top: 14px; } .share .stat { padding: 10px 12px; } .share .ctas { gap: 8px; margin-top: 12px; } .share .cta { padding: 11px 15px; } .share a.site { margin-top: 10px; } }
+.measure .in, .measure .say { animation: none !important; transform: none !important; }
+.slide.nosay .say, .cut { display: none !important; }
 .slide.full { padding-bottom: 36px; }
 .slide.on { opacity: 1; visibility: visible; transition: opacity .45s ease; z-index: 2; }
 .slide::after { content: ""; position: absolute; inset: -20%; pointer-events: none; z-index: -1; opacity: .35; mix-blend-mode: overlay;
@@ -72,7 +78,7 @@ h1 { font-size: clamp(30px, 11cqi, 52px); }
 .sub b { font-weight: 750; }
 .small { font-size: 12px; opacity: .7; line-height: 1.4; }
 .grow { flex: 1; }
-.row { display: flex; gap: 10px; align-items: baseline; }
+.row { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
 .foot { margin-top: auto; }
 
 .in { opacity: 0; transform: translateY(18px); }
@@ -97,6 +103,8 @@ a.icon.home[hidden] { display: none; }
 .drop { transition: box-shadow .2s; }
 .drop.over { box-shadow: inset 0 0 0 4px #ffd36b; }
 .drop { padding-top: 54px; padding-bottom: 26px; }
+.slide.drop { overflow-y: auto; scrollbar-width: none; }
+@media (max-width: 560px) { .slide.drop { padding-bottom: 84px; } }
 .drop .mascot.center { width: 112px; height: 112px; }
 .drop .mascot.center.sm { width: 72px; height: 72px; margin: 0 auto 4px; }
 .drop h1 { margin-top: 6px; font-size: clamp(28px, 9cqi, 42px); }
@@ -111,7 +119,7 @@ a.icon.home[hidden] { display: none; }
 .door.alt { background: #ffffff1c; color: #fff; box-shadow: inset 0 0 0 1px #ffffff30; }
 .demo-link { display: inline-block; margin-top: 12px; color: #ffd36b; font: 800 14px/1 var(--round); text-decoration: none; position: relative; z-index: 4; }
 .trust a { color: inherit; }
-.back { appearance: none; border: 0; background: none; color: #fff; opacity: .7; font: 700 13px/1 var(--round); cursor: pointer; align-self: flex-start; padding: 6px 0; position: relative; z-index: 4; }
+.back { appearance: none; border: 0; background: none; color: #fff; opacity: .7; font: 700 13px/1 var(--round); cursor: pointer; align-self: flex-start; padding: 10px 0; position: relative; z-index: 4; }
 .hints, .steps { margin: 12px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; opacity: .85; }
 .hints li, .steps li { margin: 5px 0; }
 .zone { display: grid; justify-items: center; gap: 4px; margin-top: 14px; padding: 16px; border-radius: 20px; background: #ffffff12; box-shadow: inset 0 0 0 2px #ffffff40; cursor: pointer; position: relative; z-index: 4; text-align: center; }
@@ -134,13 +142,14 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .chip { padding: 8px 13px; border-radius: 999px; background: #ffffff22; font: 700 14px/1 var(--round); }
 .bg-sand .chip { background: #17122e12; }
 .chip.hot { background: var(--ink); color: #fff; }
-.chip small { opacity: .6; margin-left: 5px; font-weight: 600; }
+.chip small { opacity: .6; margin-left: 5px; font-weight: 600; font-size: 11.5px; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .stat { padding: 13px 14px; border-radius: 18px; background: #ffffff1c; }
 .bg-sand .stat { background: #17122e0d; }
 .stat b { display: block; font: 850 clamp(22px, 7.5cqi, 30px)/1 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.stat b.long { font-size: clamp(15px, 4.6cqi, 19px); line-height: 1.1; }
+.stat b.long { font-size: clamp(15px, 4.6cqi, 19px); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.stat b:not(.long) { white-space: nowrap; overflow-wrap: normal; }
 .stat { min-width: 0; }
 .stat span { display: block; font-size: 12.5px; opacity: .78; margin-top: 5px; line-height: 1.25; }
 
@@ -155,7 +164,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* Duel */
 .duel { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px 10px; margin-top: 18px; align-items: center; }
-.duel .h { font: 850 15px/1 var(--round); padding: 9px 0; border-radius: 12px; text-align: center; }
+.duel .h { font: 850 15px/1 var(--round); padding: 9px 0; border-radius: 12px; text-align: center; color: var(--ink); }
 .duel .vs { font: 800 11px/1 var(--round); opacity: .6; text-transform: uppercase; letter-spacing: .1em; text-align: center; }
 .duel .a, .duel .b { font: 800 clamp(14px, 4.6cqi, 19px)/1 var(--round); white-space: nowrap; font-variant-numeric: tabular-nums; padding: 10px 12px; border-radius: 12px; background: #ffffff14; }
 .duel .a { text-align: right; } .duel .w { background: #fff; color: var(--ink); }
@@ -169,14 +178,14 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 .months i { width: 100%; border-radius: 6px 6px 3px 3px; background: #ffffff55; min-height: 3px; transform-origin: bottom; transform: scaleY(0); }
 .slide.on .months i { animation: grow .9s cubic-bezier(.2, .9, .25, 1) forwards; }
 .months i.top { background: #fff; }
-.months span { font: 700 10px/1 var(--round); opacity: .7; }
+.months span { font: 700 11px/1 var(--round); opacity: .75; }
 @keyframes grow { to { transform: scaleY(1); } }
 
 /* Mascot: Astro, full render from astro-notch */
-.mascot { position: absolute; right: 12px; bottom: 10px; width: 132px; height: 132px; z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mascot.center { position: relative; right: auto; bottom: auto; width: 176px; height: 176px; margin: 0 auto; }
-.mascot.lg { width: 220px; height: 220px; }
-.say { position: absolute; right: 132px; bottom: 104px; max-width: 196px; min-height: 38px; padding: 10px 13px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink);
+.mascot { position: absolute; right: 12px; bottom: 10px; width: clamp(84px, 28cqi, 132px); height: clamp(84px, 28cqi, 132px); z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mascot.center { position: relative; right: auto; bottom: auto; width: clamp(120px, 40cqi, 176px); height: clamp(120px, 40cqi, 176px); margin: 0 auto; }
+.mascot.lg { width: clamp(140px, 50cqi, 220px); height: clamp(140px, 50cqi, 220px); }
+.say { position: absolute; right: clamp(90px, 28cqi, 132px); bottom: clamp(66px, 22cqi, 104px); max-width: min(196px, 52cqi); min-height: 38px; padding: 10px 13px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink);
   font: 650 13px/1.3 var(--round); box-shadow: 0 12px 30px -10px #0008; opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 100% 100%; z-index: 4; pointer-events: none; }
 .still .say { opacity: 1; transform: none; }
 .say.show { animation: pop .45s cubic-bezier(.2, 1.5, .3, 1) forwards; }
@@ -289,7 +298,9 @@ a.site { display: inline-block; margin-top: 14px; color: inherit; text-decoratio
 .still .months i { animation: none !important; transform: none !important; }
 .still .astro .root { animation: none !important; opacity: 1 !important; transform: none !important; }
 .still .confetti { display: none; }
-@media (max-width: 560px) { .mascot { bottom: 92px; } .say { bottom: 172px; } .slide { padding-bottom: 200px; } .slide.full { padding-bottom: 80px; } }
+/* Phones: the toolbar stays on one line over the bottom of the card. */
+@media (max-width: 560px) { .bar { flex-wrap: nowrap; gap: 6px; padding: 0 8px; } .bar .lbl, .seg button .dot, #srcSeg button:disabled, body:not(.drop-mode) #langSeg button[aria-pressed="true"] { display: none; } .seg button, .icon { padding: 10px 11px; } }
+@media (max-width: 560px) { .mascot { bottom: 66px; width: clamp(84px, 27cqi, 108px); height: clamp(84px, 27cqi, 108px); } .say { bottom: clamp(110px, 32cqi, 124px); right: clamp(86px, 27cqi, 108px); } .slide { padding-bottom: 190px; } .slide.full { padding-bottom: 80px; } }
 </style>
 </head>
 <body>
@@ -337,7 +348,7 @@ const T = {
     convSub: (s, d) => `prompts typed, over <b>${s}</b> sessions and <b>${d}</b> different days.`,
     convSay: (n) => n > 2000 ? "That's a lot of talking. I'm impressed. And a bit tired." : "Every one of them, counted.",
     timeKick: "Time together",
-    timeUnit: "hours",
+    timeUnit: (n) => (n === 1 ? "hour" : "hours"),
     timeSub: (w, m) => `side by side. That's <b>${w}</b> full workdays, or <b>${m}</b> movies you didn't watch.`,
     longest: (h, p, d) => `Longest session: <b>${h}</b>${p ? ` on <span class="name">${p}</span>` : ""}, on ${d}.`,
     timeSay: "I needed a nap after that one.",
@@ -439,7 +450,7 @@ const T = {
     mainSayOne: "Loyalty. I respect that.",
     shareKick: "Your year, one card",
     shareTitle: (y, who) => `My ${y} with ${who}`,
-    sPrompts: "prompts", sHours: "hours", sTokens: "tokens", sStreak: "day streak", sPeak: "peak hour", sTool: "top tool",
+    sPrompts: (n) => (n === 1 ? "prompt" : "prompts"), sHours: (n) => (n === 1 ? "hour" : "hours"), sTokens: "tokens", sStreak: (n) => (n === 1 ? "day" : "day streak"), sPeak: "peak hour", sTool: "top tool",
     q: (x) => `“${x}”`,
     homeTitle: "Your year with AI, as a story.",
     homeSub: "Like Spotify Wrapped, for your prompts. Everything runs on your computer.",
@@ -490,7 +501,7 @@ const T = {
     convSub: (s, d) => `prompts envoyés, sur <b>${s}</b> sessions et <b>${d}</b> jours différents.`,
     convSay: (n) => n > 2000 ? "Ça fait beaucoup de paroles. Je suis impressionné. Et un peu fatigué." : "Chacun d'eux, compté.",
     timeKick: "Temps passé ensemble",
-    timeUnit: "heures",
+    timeUnit: (n) => (n < 2 ? "heure" : "heures"),
     timeSub: (w, m) => `côte à côte. Soit <b>${w}</b> journées de travail, ou <b>${m}</b> films que tu n'as pas regardés.`,
     longest: (h, p, d) => `Plus longue session : <b>${h}</b>${p ? ` sur <span class="name">${p}</span>` : ""}, le ${d}.`,
     timeSay: "Après celle-là, j'ai fait une sieste.",
@@ -592,7 +603,7 @@ const T = {
     mainSayOne: "La fidélité. Je respecte.",
     shareKick: "Ton année, en une carte",
     shareTitle: (y, who) => `Mon ${y} avec ${who}`,
-    sPrompts: "prompts", sHours: "heures", sTokens: "tokens", sStreak: "jours d'affilée", sPeak: "heure de pointe", sTool: "outil n°1",
+    sPrompts: (n) => (n < 2 ? "prompt" : "prompts"), sHours: (n) => (n < 2 ? "heure" : "heures"), sTokens: "tokens", sStreak: (n) => (n < 2 ? "jour" : "jours d'affilée"), sPeak: "heure de pointe", sTool: "outil n°1",
     q: (x) => `« ${x} »`,
     homeTitle: "Ton année avec l'IA, en story.",
     homeSub: "Comme Spotify Wrapped, mais pour tes prompts. Tout se passe sur ton ordi.",
@@ -898,8 +909,8 @@ function slidesFor(src) {
   const lh = ls ? (ls.minutes >= 60 ? `${Math.floor(ls.minutes / 60)} h ${String(ls.minutes % 60).padStart(2, "0")}` : `${ls.minutes} min`) : "";
   add("bg-orange", "think", `
     <p class="kicker in">${L.timeKick}</p>
-    <div class="row in"><div class="big" data-count="${Math.round(D.hours)}">${nf(Math.round(D.hours))}</div><div class="mid" style="opacity:.85">${L.timeUnit}</div></div>
-    <p class="sub in">${L.timeSub(nf(Math.round(D.hours / 8)), nf(Math.round(D.hours / 2)))}</p>
+    <div class="row in"><div class="big" data-count="${Math.round(D.hours)}">${nf(Math.round(D.hours))}</div><div class="mid" style="opacity:.85">${L.timeUnit(Math.round(D.hours))}</div></div>
+    ${D.hours >= 8 ? `<p class="sub in">${L.timeSub(nf(Math.round(D.hours / 8)), nf(Math.round(D.hours / 2)))}</p>` : ""}
     ${ls ? `<p class="sub in" style="margin-top:20px">${L.longest(lh, ls.project && esc(ls.project), dfmt(ls.date))}</p>` : ""}`, L.timeSay, { mood: "sleep" });
 
   add("bg-blue", "dizzy", `
@@ -921,9 +932,9 @@ function slidesFor(src) {
     const lines = C.models.filter((m) => m.tokens > 0).slice(0, 4);
     add("bg-teal", "wow sweat", `
       <p class="kicker in">${L.recKick}</p><h1 class="in" style="font-size:clamp(26px,8.5cqi,38px)">${L.recTitle}</h1>
-      <div class="receipt in"><div class="c">ASTRO WRAP-UP · ${WRAP.year}</div><hr>
-      ${lines.map((m) => `<div class="l"><span>${esc(m.name.replace(/^claude-/, ""))}</span><span>${compact(m.tokens)} tok</span></div>`).join("")}
-      <hr><div class="l tot"><span>${L.recTotal}</span><span>${usd(C.costUSD)}</span></div><hr><div class="c">${L.recThanks}</div></div>
+      <div class="receipt in"><div class="c opt">ASTRO WRAP-UP · ${WRAP.year}</div><hr class="opt">
+      ${lines.map((m, i) => `<div class="l${i > 1 ? " opt" : ""}"><span>${esc(m.name.replace(/^claude-/, ""))}</span><span>${compact(m.tokens)} tok</span></div>`).join("")}
+      <hr><div class="l tot"><span>${L.recTotal}</span><span>${usd(C.costUSD)}</span></div><hr class="opt"><div class="c opt">${L.recThanks}</div></div>
       ${D.savings ? `<p class="sub in" style="margin-top:18px">${D.savings.saved ? L.savedPlan(D.savings.plan, usd(D.savings.paid), nf(D.savings.times)) : L.savedNone}</p>` : ""}
       <p class="small in" style="margin-top:14px">${L.recFoot}</p>`, L.recSay);
   }
@@ -1033,7 +1044,7 @@ function shareSlide(s) {
   const tiles = shareTiles(S, D);
   return `
     <p class="kicker in">${L.shareKick}</p>
-    <div class="row in" style="align-items:center;gap:14px"><div style="width:74px;height:74px;flex:none">${astro("happy")}</div>
+    <div class="row in" style="align-items:center;gap:14px"><div class="me">${astro("happy")}</div>
       <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
     <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b${String(v).length > 11 ? ' class="long"' : ""}>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
     ${WRAP.demo ? `<div class="ctas in"><a class="cta" href="./?lang=${lang}">${L.makeYours}</a></div>` : ""}
@@ -1043,8 +1054,8 @@ function shareSlide(s) {
 function shareTiles(S, D) {
   const L = t();
   return [
-    [nf(S.counts.prompts), L.sPrompts], [nf(Math.round(D.hours)), L.sHours],
-    [compact(S.tokens.total), L.sTokens], [nf(D.streak.n), L.sStreak],
+    [nf(S.counts.prompts), L.sPrompts(S.counts.prompts)], [nf(Math.round(D.hours)), L.sHours(Math.round(D.hours))],
+    [compact(S.tokens.total), L.sTokens], [nf(D.streak.n), L.sStreak(D.streak.n)],
     [hourLabel(D.peak), L.sPeak], [S.tools[0]?.name || "-", L.sTool],
   ];
 }
@@ -1069,14 +1080,15 @@ function controls() {
 function build() {
   deck = slidesFor(src);
   $("slides").innerHTML = deck.map((s, i) => {
-    if (s.share) return `<section class="slide full ${s.bg}" data-i="${i}" data-confetti="1">${shareSlide(s)}</section>`;
+    if (s.share) return `<section class="slide full share ${s.bg}" data-i="${i}" data-confetti="1">${shareSlide(s)}</section>`;
     const m = s.noMascot ? "" : `<div class="mascot" role="button" aria-label="Astro">${astro(s.mood, s.warm)}</div>${s.say ? `<div class="say" data-say="${esc(s.say)}"></div>` : ""}`;
     return `<section class="slide ${s.noMascot ? "full " : ""}${s.bg}" data-i="${i}" ${s.confetti ? "data-confetti=1" : ""}>${s.html}${m}</section>`;
   }).join("");
   $("progress").innerHTML = deck.map(() => "<i><b></b></i>").join("");
   const home = $("home");
   home.hidden = !(WRAP.demo || WRAP.web);
-  home.textContent = t().home;
+  home.innerHTML = `←<span class="lbl"> ${esc(t().home.replace(/^←\s*/, ""))}</span>`;
+  home.setAttribute("aria-label", t().home.replace(/^←\s*/, ""));
   home.href = `./?lang=${lang}`;
   controls();
   go(Math.min(idx, deck.length - 1), true);
@@ -1090,9 +1102,58 @@ function fitBig(sl) {
     const was = el.textContent;
     if (el.dataset.count) el.textContent = nf(+el.dataset.count);
     let fs = parseFloat(getComputedStyle(el).fontSize);
-    while ((el.getBoundingClientRect().right > edge || el.offsetHeight > fs * 2.3) && fs > 26) el.style.fontSize = (fs -= 3) + "px";
+    // Shrink before breaking a word: a name or a number only breaks if it still does not fit at 26 px.
+    const wb = el.style.wordBreak, ow = el.style.overflowWrap;
+    el.style.wordBreak = el.style.overflowWrap = "normal";
+    while ((el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > edge || el.offsetHeight > fs * 2.3) && fs > 26) el.style.fontSize = (fs -= 3) + "px";
+    el.style.wordBreak = wb; el.style.overflowWrap = ow;
     el.textContent = was;
   });
+  // Share tiles: a number stays on one line and shrinks to fit its tile.
+  sl.querySelectorAll(".stat b:not(.long)").forEach((el) => {
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 14) el.style.fontSize = (fs -= 1) + "px";
+  });
+}
+// Keeps every slide inside the free space of the card: below the header, above Astro, his speech
+// bubble and (on phones) the toolbar. In order: shrink a little, drop the bubble, drop the extras
+// (last chips, list rows, receipt lines), then shrink more.
+function fitSlide(sl) {
+  if (!sl || sl.id === "drop") return;
+  const kids = [...sl.children].filter((el) => !el.matches(".mascot:not(.center), .say, .confetti"));
+  let k = 1;
+  const zoom = (v) => { k = v; kids.forEach((el) => (el.style.zoom = v === 1 ? "" : v)); };
+  zoom(1);
+  sl.querySelectorAll(".cut").forEach((el) => el.classList.remove("cut"));
+  sl.style.paddingBottom = "";
+  sl.classList.remove("nosay");
+  sl.classList.add("measure");
+  fitBig(sl);
+  const st = $("stage").getBoundingClientRect(), bar = document.querySelector(".bar").getBoundingClientRect();
+  const top = document.querySelector(".brand").getBoundingClientRect().bottom + 10;
+  let base = Math.min(st.bottom, innerHeight) - 14;
+  if (bar.top < base && bar.bottom > st.top + st.height / 2) base = bar.top - 12;
+  const m = sl.querySelector(":scope > .mascot:not(.center)"), say = sl.querySelector(":scope > .say[data-say]");
+  const was = say?.textContent;
+  if (say) say.textContent = say.dataset.say;
+  const mTop = m ? m.getBoundingClientRect().top - 8 : base, sTop = say ? say.getBoundingClientRect().top - 8 : base;
+  if (say) say.textContent = was;
+  let floor = Math.min(base, mTop, sTop);
+  const fits = () => {
+    sl.style.paddingBottom = Math.max(20, st.bottom - floor) + "px";
+    let a = Infinity, b = -Infinity;
+    for (const el of kids) { const r = el.getBoundingClientRect(); if (r.height) { a = Math.min(a, r.top); b = Math.max(b, r.bottom); } }
+    return a >= top - 1 && b <= floor + 1;
+  };
+  const shrink = (min) => { while (!fits() && k > min) zoom(Math.round((k - 0.04) * 100) / 100); return fits(); };
+  if (!shrink(0.92) && say) { sl.classList.add("nosay"); floor = Math.min(base, mTop); zoom(1); }
+  if (!shrink(0.92)) {
+    const extras = [...sl.querySelectorAll(".opt, .chips .chip:nth-child(n+3), .list li:nth-child(n+4)")].reverse();
+    for (const el of extras) { el.classList.add("cut"); if (fits()) break; }
+  }
+  shrink(0.6);
+  sl.classList.remove("measure");
 }
 function go(i, keep) {
   idx = Math.max(0, Math.min(deck.length - 1, i));
@@ -1102,7 +1163,7 @@ function go(i, keep) {
   elapsed = 0;
   startedAt = performance.now();
   const cur = document.querySelector(`.slide[data-i="${idx}"]`);
-  fitBig(cur);
+  fitSlide(cur);
   countUp(cur);
   document.querySelectorAll(".slide .confetti").forEach((c) => c.remove());
   confetti(cur);
@@ -1181,7 +1242,7 @@ function videoScenes() {
   const out = [
     { c: ["#0b1026", "#2b1f7a", "#5b33d6"], kick: "Astro Wrap-Up", text: String(WRAP.year), sub: s.name, mood: "wave" },
     { c: ["#3b1f8f", "#7b3fe4", "#b05cf0"], kick: L.convKick, num: S.counts.prompts, sub: L.prompts },
-    { c: ["#a8341a", "#e5672e", "#f7a14a"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit },
+    { c: ["#a8341a", "#e5672e", "#f7a14a"], kick: L.timeKick, num: Math.round(D.hours), sub: L.timeUnit(Math.round(D.hours)) },
     { c: ["#123a9c", "#2f6be0", "#62a8ff"], kick: L.tokKick, text: compact(S.tokens.total), sub: plain(L.tokSub(nf(D.novels))) },
     { c: ["#a3174f", "#e2457a", "#ff8a8a"], kick: L.calKick, num: D.streak.n, sub: L.streak(D.streak.n) },
   ];
@@ -1442,6 +1503,8 @@ $("stage").addEventListener("pointerdown", (e) => {
 $("stage").addEventListener("pointerup", () => { clearTimeout(holdT); if (held && !wasPaused) setPaused(false); });
 $("stage").addEventListener("click", (e) => { if (held) { e.stopPropagation(); held = false; } }, true);
 
+let fitT;
+addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => WRAP && fitSlide(document.querySelector(".slide.on")), 120); });
 const Q = new URLSearchParams(location.search);
 if (Q.get("lang")) lang = Q.get("lang") === "fr" ? "fr" : "en";
 function boot() {

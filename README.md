@@ -77,7 +77,7 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 --no-open                    Do not open the browser
 ```
 
-Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:docs` rebuilds the web version in `docs/`.
+Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:docs` rebuilds the web version in `docs/`, `npm run qa` opens every slide in headless Chrome (9 screen sizes, both languages, edge-case data, the share buttons and a real video recording) and fails on any overflow, overlap, unreadable text or dead button.
 
 ## Français
 
