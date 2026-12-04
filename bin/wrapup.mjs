@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
+import readline from "node:readline/promises";
 import { Acc } from "../src/acc.mjs";
 import { collectClaude } from "../src/claude.mjs";
 import { collectCodex } from "../src/codex.mjs";
@@ -16,7 +17,7 @@ const HELP = `
   Astro Wrap-Up · your year with Claude and GPT, wrapped
 
   Usage
-    npx github:Andreas97401/astro-wrapup [options]
+    npx -y github:Andreas97401/astro-wrapup [options]
 
   Options
     --source <claude|gpt|both>   View to open first (default: both when available)
@@ -30,6 +31,7 @@ const HELP = `
     --json                       Print the stats as JSON instead of writing a page
     --demo                       Use fake data, to preview the page
     --no-open                    Do not open the browser
+    --no-ask                     Do not offer to add a ChatGPT export
     -h, --help                   Show this help
 
   Reads ~/.claude/projects (Claude Code) and ~/.codex/sessions (Codex) locally.
@@ -52,6 +54,7 @@ function parse(argv) {
     else if (a === "--json") o.json = true;
     else if (a === "--demo") o.demo = true;
     else if (a === "--no-open") o.open = false;
+    else if (a === "--no-ask") o.ask = false;
     else throw new Error(`Unknown option: ${a}`);
   }
   return o;
@@ -66,6 +69,27 @@ function bar(label) {
     process.stderr.write(`\r  ${label} ${"█".repeat(f)}${"░".repeat(w - f)} ${done}/${total}`);
     if (done === total) process.stderr.write("\n");
   };
+}
+
+// Dragging a file into a terminal pastes its path, so this is the easiest way to add ChatGPT.
+async function askChatGPT(fr) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  rl.on("SIGINT", () => process.exit(130));
+  try {
+    for (;;) {
+      const raw = await rl.question(fr
+        ? "\n  Tu utilises aussi ChatGPT ? Glisse ton export (.zip) ici puis Entrée. Juste Entrée pour passer.\n  > "
+        : "\n  Also use ChatGPT? Drag your export (.zip) here, then Enter. Just Enter to skip.\n  > ");
+      const p = raw.trim().replace(/^['"]|['"]$/g, "").replace(/\\ /g, " ").replace(/^~(?=\/)/, os.homedir());
+      if (!p) return null;
+      if (fs.existsSync(p)) return p;
+      console.log(fr ? "  Fichier introuvable, réessaie." : "  File not found, try again.");
+    }
+  } catch {
+    return null; // input closed (Ctrl+D): go on without ChatGPT
+  } finally {
+    rl.close();
+  }
 }
 
 async function main() {
@@ -87,6 +111,7 @@ async function main() {
     claude = a.finish("Claude");
     const b = new Acc(range);
     const nX = await collectCodex(b, { onProgress: bar("Codex      ") });
+    if (!o.chatgpt && o.ask !== false && process.stdin.isTTY && process.stdout.isTTY) o.chatgpt = await askChatGPT(fr);
     if (o.chatgpt) collectChatGPT(b, path.resolve(o.chatgpt));
     gpt = b.finish("GPT");
     if (!nC && !nX && !o.chatgpt) {

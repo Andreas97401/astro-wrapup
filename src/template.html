@@ -94,15 +94,30 @@ body.hide-names .name { filter: blur(7px); }
 .drop-mode #srcSeg, .drop-mode #eye, .drop-mode #pause, .drop-mode .nav { display: none; }
 .drop { transition: box-shadow .2s; }
 .drop.over { box-shadow: inset 0 0 0 4px #ffd36b; }
-.drop { padding-top: 58px; padding-bottom: 26px; }
-.drop .mascot.center { width: 104px; height: 104px; }
+.drop { padding-top: 54px; padding-bottom: 26px; }
+.drop .mascot.center { width: 112px; height: 112px; }
+.drop .mascot.center.sm { width: 72px; height: 72px; margin: 0 auto 4px; }
+.drop h1 { margin-top: 6px; font-size: clamp(28px, 9cqi, 42px); }
+.drop h2 { margin: 6px 0 4px; font: 800 clamp(22px, 7cqi, 30px)/1.1 var(--round); }
 .drop .sub { font-size: 15px; margin-top: 6px; }
-.drop .kicker { margin-bottom: 0; }
-.drop .ctas { margin-top: 8px; gap: 6px; }
-.drop .cta { padding: 9px 13px; font-size: 13.5px; }
-.drop .small { font-size: 11.5px; margin-top: 4px; }
-.cmd { display: flex; gap: 8px; align-items: center; margin: 8px 0 6px; padding: 6px 6px 6px 14px; border-radius: 16px; background: #0006; box-shadow: inset 0 0 0 1px #ffffff26; }
-.cmd code { flex: 1; font: 600 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.drop .small { font-size: 12px; margin-top: 10px; }
+.drop .warn { opacity: 1; color: #ffd36b; }
+.doors { display: grid; gap: 10px; margin-top: 20px; position: relative; z-index: 4; }
+.door { appearance: none; border: 0; cursor: pointer; text-align: left; padding: 16px 20px; border-radius: 20px; background: #fff; color: var(--ink); font: 800 17px/1.2 var(--round); transition: transform .15s; }
+.door:hover { transform: translateY(-2px); }
+.door small { display: block; font: 600 12.5px/1.3 var(--round); opacity: .55; margin-top: 3px; }
+.door.alt { background: #ffffff1c; color: #fff; box-shadow: inset 0 0 0 1px #ffffff30; }
+.demo-link { display: inline-block; margin-top: 12px; color: #ffd36b; font: 800 14px/1 var(--round); text-decoration: none; position: relative; z-index: 4; }
+.trust a { color: inherit; }
+.back { appearance: none; border: 0; background: none; color: #fff; opacity: .7; font: 700 13px/1 var(--round); cursor: pointer; align-self: flex-start; padding: 6px 0; position: relative; z-index: 4; }
+.hints, .steps { margin: 12px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; opacity: .85; }
+.hints li, .steps li { margin: 5px 0; }
+.zone { display: grid; justify-items: center; gap: 4px; margin-top: 14px; padding: 16px; border-radius: 20px; background: #ffffff12; box-shadow: inset 0 0 0 2px #ffffff40; cursor: pointer; position: relative; z-index: 4; text-align: center; }
+.zone b { font: 800 16px/1.2 var(--round); }
+.zone small { font-size: 12px; opacity: .7; }
+.drop.over .zone, .drop.over .doors { box-shadow: inset 0 0 0 3px #ffd36b; }
+.cmd { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; padding: 6px 6px 6px 14px; border-radius: 16px; background: #0006; box-shadow: inset 0 0 0 1px #ffffff26; position: relative; z-index: 4; }
+.cmd code { flex: 1; font: 600 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
 .cmd .cta { padding: 9px 14px; }
 .steps { margin: 14px 0 4px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.35; opacity: .9; }
 .steps b { font-weight: 800; }
@@ -297,6 +312,7 @@ a.cta { text-decoration: none; display: inline-flex; align-items: center; }
 <script>
 let WRAP = /*__DATA__*/null;
 const REPO = "Andreas97401/astro-wrapup";
+const SITE = "andreas97401.github.io/astro-wrapup";
 
 /* ---------- Words ---------- */
 const T = {
@@ -417,17 +433,23 @@ const T = {
     shareTitle: (y, who) => `My ${y} with ${who}`,
     sPrompts: "prompts", sHours: "hours", sTokens: "tokens", sStreak: "day streak", sPeak: "peak hour", sTool: "top tool",
     q: (x) => `“${x}”`,
-    dropTitle: "Drop your AI history here.",
-    dropSub: "Your files are read inside this page. Nothing is uploaded, ever.",
-    cmdTitle: "Fastest: one command",
-    cmdHint: "Paste it in the Terminal. It finds your Claude Code and Codex history by itself.",
-    copyCmd: "Copy", cmdCopied: "Command copied. Paste it in the Terminal.",
-    orBrowser: "Or right here, in your browser",
-    pickClaude: "Choose my Claude folder", pickHint: "In the window: Cmd+Shift+G, paste ~/.claude/projects, then Open. Remembered for next time.",
-    rerun: (n) => `Run again with ${n}`, change: "Change",
-    addCodex: "Add Codex", addChatgpt: "Add ChatGPT export", seeDemo: "See the demo",
-    dropPrivacy: "ChatGPT keeps your history online: ask for the export (Settings, Data controls, Export), then add the zip.",
-    dropDenied: "Access refused. Choose the folder again.",
+    homeTitle: "Your year with AI, as a story.",
+    homeSub: "Like Spotify Wrapped, for your prompts. Everything runs on your computer.",
+    doorCode: "I use Claude Code or Codex", doorCodeSub: "in the terminal",
+    doorGpt: "I use ChatGPT", doorGptSub: "with your data export",
+    bothNote: "Both? Start with Claude Code: it offers to add ChatGPT at the end.",
+    seeDemo: "See an example first", back: "Back",
+    trust: "Nothing is uploaded. Open source code on GitHub.",
+    codeTitle: "Paste this in your Terminal",
+    copyCmd: "Copy", cmdCopied: "Copied. Paste it in your Terminal.",
+    codeHints: ["Already in Claude Code? Type it with a ! in front.", "\"command not found\"? Install Node from nodejs.org, then run it again.", "claude.ai in the browser keeps no local files: this needs Claude Code."],
+    mobileTitle: "Open this page on your computer",
+    mobileSub: "The command runs in a computer terminal. Copy the link and open it there.",
+    copyLink: "Copy the link", linkCopied: "Link copied",
+    gptTitle: "Three steps",
+    gptSteps: ["On chatgpt.com: Settings, Data controls, Export data.", "The email arrives within minutes. Keep this tab open, or come back to this page.", "Drop the zip here."],
+    pickZip: "Choose the zip",
+    zipTrust: "The zip is read inside this page. Nothing is uploaded.",
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude Code, Codex or ChatGPT history found in these files.", allTime: "all time",
     save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
@@ -554,17 +576,23 @@ const T = {
     shareTitle: (y, who) => `Mon ${y} avec ${who}`,
     sPrompts: "prompts", sHours: "heures", sTokens: "tokens", sStreak: "jours d'affilée", sPeak: "heure de pointe", sTool: "outil n°1",
     q: (x) => `« ${x} »`,
-    dropTitle: "Glisse ton historique IA ici.",
-    dropSub: "Tes fichiers sont lus dans cette page. Rien n'est envoyé, jamais.",
-    cmdTitle: "Le plus rapide : une commande",
-    cmdHint: "Colle-la dans le Terminal : elle trouve toute seule ton historique Claude Code et Codex.",
-    copyCmd: "Copier", cmdCopied: "Commande copiée. Colle-la dans le Terminal.",
-    orBrowser: "Ou directement ici, dans ton navigateur",
-    pickClaude: "Choisir mon dossier Claude", pickHint: "Dans la fenêtre : Cmd+Maj+G, colle ~/.claude/projects, puis Ouvrir. Retenu pour la prochaine fois.",
-    rerun: (n) => `Relancer avec ${n}`, change: "Changer",
-    addCodex: "Ajouter Codex", addChatgpt: "Ajouter l'export ChatGPT", seeDemo: "Voir la démo",
-    dropPrivacy: "ChatGPT garde ton historique en ligne : demande l'export (Réglages, Gestion des données, Exporter), puis ajoute le zip.",
-    dropDenied: "Accès refusé. Choisis à nouveau le dossier.",
+    homeTitle: "Ton année avec l'IA, en story.",
+    homeSub: "Comme Spotify Wrapped, mais pour tes prompts. Tout se passe sur ton ordi.",
+    doorCode: "J'utilise Claude Code ou Codex", doorCodeSub: "dans le terminal",
+    doorGpt: "J'utilise ChatGPT", doorGptSub: "avec l'export de tes données",
+    bothNote: "Les deux ? Commence par Claude Code : il te propose d'ajouter ChatGPT à la fin.",
+    seeDemo: "Voir un exemple d'abord", back: "Retour",
+    trust: "Rien n'est envoyé. Code ouvert sur GitHub.",
+    codeTitle: "Colle ça dans ton Terminal",
+    copyCmd: "Copier", cmdCopied: "Copié. Colle-la dans ton Terminal.",
+    codeHints: ["Déjà dans Claude Code ? Tape-la avec un ! devant.", "« command not found » ? Installe Node sur nodejs.org, puis relance.", "claude.ai dans le navigateur ne laisse aucun fichier : il faut Claude Code."],
+    mobileTitle: "Ouvre cette page sur ton ordi",
+    mobileSub: "La commande se lance dans le terminal d'un ordinateur. Copie le lien et ouvre-le là-bas.",
+    copyLink: "Copier le lien", linkCopied: "Lien copié",
+    gptTitle: "Trois étapes",
+    gptSteps: ["Sur chatgpt.com : Paramètres, Contrôles des données, Exporter les données.", "Le mail arrive en quelques minutes. Garde cet onglet, ou reviens sur cette page.", "Dépose le zip ici."],
+    pickZip: "Choisir le zip",
+    zipTrust: "Le zip est lu dans cette page. Rien n'est envoyé.",
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude Code, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
     save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
@@ -869,7 +897,7 @@ function shareSlide(s) {
       <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
     <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
     <div class="ctas in"><button class="cta" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="video">${L.video}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
-    <p class="small foot in" style="margin-top:14px">github.com/${WRAP.repo}</p>`;
+    <p class="small foot in" style="margin-top:14px">${SITE}</p>`;
 }
 function shareTiles(S, D) {
   const L = t();
@@ -986,7 +1014,7 @@ function drawCard(x, W, H, bounce = 0) {
     x.fillStyle = "#fff"; x.textAlign = "left"; fitText(x, String(v), cx + 40, cy + 120, 360, 84, 850, "left");
     x.font = font(600, 34); x.globalAlpha = .8; x.fillText(l, cx + 40, cy + 185); x.globalAlpha = 1;
   });
-  x.textAlign = "center"; x.font = font(700, 34); x.globalAlpha = .75; x.fillText(`Astro Wrap-Up · github.com/${WRAP.repo}`, W / 2, H - 90); x.globalAlpha = 1;
+  x.textAlign = "center"; x.font = font(700, 34); x.globalAlpha = .75; x.fillText(`Astro Wrap-Up · ${SITE}`, W / 2, H - 90); x.globalAlpha = 1;
 }
 
 /* ---------- Story video (canvas, 1080x1920, recorded in the browser) ---------- */
@@ -1100,75 +1128,42 @@ async function act(a) {
 
 /* ---------- Web mode: drop your files, everything parsed in this page ---------- */
 let dropState = {};
+const CMD = "npx -y github:Andreas97401/astro-wrapup";
+const KEEP = /\.(jsonl|json|zip)$/i;
+const isPhone = () => matchMedia("(pointer: coarse)").matches && innerWidth < 820;
 function showDrop(state = dropState) {
   dropState = state;
-  const L = t();
+  const L = t(), door = state.door;
   document.body.classList.add("drop-mode");
   document.documentElement.lang = lang;
   document.querySelectorAll("#langSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("brandL").innerHTML = `${astro("")}Astro ${L.wrapped}`;
   $("brandR").textContent = String(new Date().getFullYear());
   $("progress").innerHTML = "";
-  $("slides").innerHTML = `<section class="slide on full bg-night drop" id="drop">
-    <div class="grow"></div>
-    <div class="mascot center">${astro(state.busy ? "think" : "wave excited")}</div>
-    <h1 style="margin-top:6px;font-size:clamp(26px,8.6cqi,40px)">${L.dropTitle}</h1>
-    <p class="sub">${L.dropSub}</p>
-    <div ${state.busy ? "hidden" : ""}>
-      <p class="kicker" style="margin-top:16px">${L.cmdTitle}</p>
-      <div class="cmd"><code>${CMD}</code><button class="cta" data-drop="copy">${L.copyCmd}</button></div>
-      <p class="small">${L.cmdHint}</p>
-      <p class="kicker" style="margin-top:18px">${L.orBrowser}</p>
-      <div class="ctas">${savedDirs.length
-        ? `<button class="cta" data-drop="rerun">${esc(L.rerun(savedDirs.map((h) => h.name).join(" + ")))}</button><button class="cta ghost" data-drop="pick">${L.change}</button>`
-        : `<button class="cta" data-drop="pick">${L.pickClaude}</button>`}</div>
-      ${savedDirs.length ? "" : `<p class="small">${L.pickHint}</p>`}
-      <div class="ctas"><button class="cta ghost" data-drop="add">${L.addCodex}</button><label class="cta ghost">${L.addChatgpt}<input type="file" id="pickFiles" multiple accept=".zip,.json,.jsonl" hidden></label><a class="cta ghost" href="demo.html">${L.seeDemo}</a></div>
-      <input type="file" id="pickDir" webkitdirectory multiple hidden>
-    </div>
-    <div class="meter" ${state.busy ? "" : "hidden"}><i id="meterBar"></i></div>
-    <p class="small" id="dropMsg" style="margin-top:12px">${esc(state.msg || L.dropPrivacy)}</p>
-    <div class="grow"></div></section>`;
-}
-const KEEP = /\.(jsonl|json|zip)$/i;
-const CMD = "npx github:Andreas97401/astro-wrapup";
-let savedDirs = [], extraFiles = [];
-// Folder handles are kept in IndexedDB (Chrome, Edge, Arc), so next visit is one click.
-function idb(mode, fn) {
-  return new Promise((res, rej) => {
-    const o = indexedDB.open("astro-wrapup", 1);
-    o.onupgradeneeded = () => o.result.createObjectStore("h");
-    o.onerror = () => rej(o.error);
-    o.onsuccess = () => { const tx = o.result.transaction("h", mode), r = fn(tx.objectStore("h")); tx.oncomplete = () => res(r.result); tx.onerror = () => rej(tx.error); };
-  });
-}
-const saveDirs = (list) => idb("readwrite", (st) => st.put(list, "dirs")).catch(() => {});
-const loadDirs = () => (window.showDirectoryPicker ? idb("readonly", (st) => st.get("dirs")).catch(() => null) : Promise.resolve(null));
-async function walkHandle(dir, prefix, out) {
-  for await (const [name, h] of dir.entries()) {
-    if (h.kind === "directory") await walkHandle(h, `${prefix}/${name}`, out);
-    else if (KEEP.test(name)) { const f = await h.getFile(); try { Object.defineProperty(f, "webkitRelativePath", { value: `${prefix}/${name}` }); } catch {} out.push(f); }
+  const back = `<button class="back" data-drop="home">← ${L.back}</button>`;
+  const busy = `<div class="meter"><i id="meterBar"></i></div>`;
+  const msg = state.msg ? `<p class="small warn" id="dropMsg">${esc(state.msg)}</p>` : `<p class="small" id="dropMsg" hidden></p>`;
+  let body;
+  if (state.busy) {
+    body = `<div class="mascot center">${astro("think")}</div><h2>${L.homeTitle}</h2>${busy}<p class="small" id="dropMsg">${esc(state.msg || "")}</p>`;
+  } else if (door === "code") {
+    body = `${back}<div class="mascot center sm">${astro("happy")}</div>` + (isPhone()
+      ? `<h2>${L.mobileTitle}</h2><p class="sub">${L.mobileSub}</p><div class="ctas"><button class="cta" data-drop="copylink">${L.copyLink}</button></div>`
+      : `<h2>${L.codeTitle}</h2><div class="cmd"><code>${CMD}</code><button class="cta" data-drop="copy">${L.copyCmd}</button></div><ul class="hints">${L.codeHints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>`) + msg;
+  } else if (door === "gpt") {
+    body = `${back}<h2>${L.gptTitle}</h2><ol class="steps">${L.gptSteps.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+      <label class="zone"><span class="mascot center sm">${astro("excited")}</span><b>${L.pickZip}</b><small>${L.zipTrust}</small><input type="file" id="pickFiles" multiple accept=".zip,.json" hidden></label>${msg}`;
+  } else {
+    body = `<div class="mascot center">${astro("wave excited")}</div><h1>${L.homeTitle}</h1><p class="sub">${L.homeSub}</p>
+      <div class="doors"><button class="door" data-drop="code">${L.doorCode}<small>${L.doorCodeSub}</small></button><button class="door alt" data-drop="gpt">${L.doorGpt}<small>${L.doorGptSub}</small></button></div>
+      <p class="small">${L.bothNote}</p><a class="demo-link" href="demo.html?lang=${lang}">${L.seeDemo} →</a>${msg}
+      <p class="small trust"><a href="https://github.com/${REPO}" target="_blank" rel="noopener">${L.trust}</a></p>`;
   }
+  $("slides").innerHTML = `<section class="slide on full bg-night drop" id="drop"><div class="grow"></div>${body}<div class="grow"></div></section>`;
 }
-async function runSaved() {
-  const files = [...extraFiles];
-  for (const h of savedDirs) {
-    if ((await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") return showDrop({ msg: t().dropDenied });
-    await walkHandle(h, h.name, files);
-  }
-  ingest(files);
-}
-async function pickFolder(add) {
-  if (!window.showDirectoryPicker) return $("pickDir").click();
-  let h;
-  try { h = await showDirectoryPicker({ id: add ? "astro-wrapup-more" : "astro-wrapup", mode: "read" }); } catch { return; }
-  savedDirs = add ? [...savedDirs.filter((x) => x.name !== h.name), h] : [h];
-  await saveDirs(savedDirs);
-  runSaved();
-}
-async function copyCmd() {
-  try { await navigator.clipboard.writeText(CMD); } catch { const r = document.createRange(), c = document.querySelector(".cmd code"); r.selectNodeContents(c); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
-  toast(t().cmdCopied);
+async function copyText(text, sel, done) {
+  try { await navigator.clipboard.writeText(text); } catch { const c = document.querySelector(sel); if (c) { const r = document.createRange(); r.selectNodeContents(c); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); } }
+  toast(done);
 }
 async function entriesToFiles(items) {
   const out = [];
@@ -1190,7 +1185,8 @@ async function entriesToFiles(items) {
 async function ingest(files) {
   const L = t();
   files = files.filter((f) => KEEP.test(f.name));
-  if (!files.length) return showDrop({ msg: L.dropNone });
+  const back = { door: dropState.door };
+  if (!files.length) return showDrop({ ...back, msg: L.dropNone });
   showDrop({ busy: true, msg: L.dropReading(files.length) });
   try {
     const { wrapFromFiles } = await import("./app/web.mjs");
@@ -1198,18 +1194,17 @@ async function ingest(files) {
     let year = new Date().getFullYear();
     let r = await wrapFromFiles(files, { year, onProgress: prog });
     if (!r.claude && !r.gpt) { r = await wrapFromFiles(files, { all: true, onProgress: prog }); year = L.allTime; }
-    if (!r.claude && !r.gpt) return showDrop({ msg: L.dropNone });
+    if (!r.claude && !r.gpt) return showDrop({ ...back, msg: L.dropNone });
     WRAP = { repo: REPO, year, lang, source: r.claude && r.gpt ? "both" : r.claude ? "claude" : "gpt", sources: { claude: r.claude, gpt: r.gpt }, generated: Date.now(), hideNames: false };
     src = WRAP.source; idx = 0;
     boot();
   } catch (err) {
-    showDrop({ msg: String(err?.message || err) });
+    showDrop({ ...back, msg: String(err?.message || err) });
   }
 }
 document.addEventListener("change", (e) => {
   if (WRAP) return;
-  if (e.target.id === "pickDir") ingest([...e.target.files, ...extraFiles]);
-  if (e.target.id === "pickFiles") { extraFiles = [...extraFiles, ...e.target.files]; savedDirs.length ? runSaved() : ingest(extraFiles); }
+  if (e.target.id === "pickFiles") ingest([...e.target.files]);
 });
 document.addEventListener("dragover", (e) => { if (WRAP) return; e.preventDefault(); $("drop")?.classList.add("over"); });
 document.addEventListener("dragleave", (e) => { if (!WRAP && !e.relatedTarget) $("drop")?.classList.remove("over"); });
@@ -1221,11 +1216,11 @@ document.addEventListener("click", (e) => {
   if (mas) return poke(mas);
   if (!WRAP) {
     const lb = e.target.closest("button[data-lang]"), d = e.target.closest("[data-drop]")?.dataset.drop;
-    if (lb) { lang = lb.dataset.lang; showDrop(); }
-    else if (d === "copy") copyCmd();
-    else if (d === "pick") pickFolder(false);
-    else if (d === "rerun") runSaved();
-    else if (d === "add") pickFolder(true);
+    if (lb) { lang = lb.dataset.lang; showDrop({ door: dropState.door }); }
+    else if (d === "copy") copyText(CMD, ".cmd code", t().cmdCopied);
+    else if (d === "copylink") copyText(location.href.split("?")[0], "h2", t().linkCopied);
+    else if (d === "home") showDrop({});
+    else if (d === "code" || d === "gpt") showDrop({ door: d });
     return;
   }
   const b = e.target.closest("button");
@@ -1266,7 +1261,7 @@ function boot() {
 }
 blinkLoop();
 glanceLoop();
-if (WRAP) boot(); else { showDrop(); loadDirs().then((d) => { if (d?.length && !WRAP) { savedDirs = d; showDrop(); } }); }
+if (WRAP) boot(); else showDrop({ door: ["code", "gpt"].includes(Q.get("door")) ? Q.get("door") : undefined });
 </script>
 </body>
 </html>

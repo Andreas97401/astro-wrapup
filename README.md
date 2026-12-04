@@ -4,19 +4,17 @@
 
 ![Astro Wrap-Up preview (demo data)](docs/preview.png)
 
-Three ways to open it, pick one:
+**Start here: [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/).** The page asks one question, which AI you use, and shows the one step for you.
 
-| Where | How |
+| You use | What to do |
 |---|---|
-| **Inside Claude Code** | `/plugin install astro-wrapup --marketplace Andreas97401/astro-wrapup`, then type `/astro-wrapup:wrapup` |
-| **Terminal** | `npx github:Andreas97401/astro-wrapup` |
-| **Browser, no install** | [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/): choose your `~/.claude/projects` folder once, it is remembered (Chrome, Edge, Arc) |
+| **Claude Code or Codex** | Paste `npx -y github:Andreas97401/astro-wrapup` in your Terminal. It finds your history by itself, then offers to add a ChatGPT export. |
+| **ChatGPT** | Ask for your export (Settings, Data controls, Export data), then drop the zip on the page. It is read inside the page, nothing is uploaded. |
+| **Both** | Run the command, and drag your ChatGPT zip into the Terminal when it asks. |
 
-The first two find your Claude Code and Codex history by themselves.
+Already living in Claude Code? There is also a plugin: `/plugin install astro-wrapup --marketplace Andreas97401/astro-wrapup`, then `/astro-wrapup:wrapup`.
 
-In the browser, files are read inside the page: nothing is uploaded.
-
-Want to see it first? [The demo](https://andreas97401.github.io/astro-wrapup/demo.html), or `npx github:Andreas97401/astro-wrapup --demo`.
+Want to see it first? [An example](https://andreas97401.github.io/astro-wrapup/demo.html), or `npx -y github:Andreas97401/astro-wrapup --demo`.
 
 ## What you get
 
@@ -78,7 +76,7 @@ Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:d
 
 ## Français
 
-**Ton année avec Claude Code et GPT, racontée comme une story.** `npx github:Andreas97401/astro-wrapup --lang fr`, ou sans terminal sur [la version web](https://andreas97401.github.io/astro-wrapup/) : tu glisses ton dossier, la page s'ouvre. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
+**Ton année avec Claude Code et GPT, racontée comme une story.** Commence sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/) : la page te demande quelle IA tu utilises et te montre la seule étape à faire. Claude Code ou Codex : `npx -y github:Andreas97401/astro-wrapup --lang fr` dans le Terminal. ChatGPT : demande ton export, puis dépose le zip sur la page. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
 
 ---
 
