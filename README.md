@@ -4,11 +4,17 @@
 
 ![Astro Wrap-Up preview (demo data)](docs/preview.png)
 
-```bash
-npx github:Andreas97401/astro-wrapup
-```
+Three ways to open it, pick one:
 
-No terminal? Open **[andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/)** and drop your `~/.claude/projects` folder, your Codex sessions or your ChatGPT export zip. The files are read inside the page: nothing is uploaded.
+| Where | How |
+|---|---|
+| **Inside Claude Code** | `/plugin install astro-wrapup --marketplace Andreas97401/astro-wrapup`, then type `/astro-wrapup:wrapup` |
+| **Terminal** | `npx github:Andreas97401/astro-wrapup` |
+| **Browser, no install** | [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/): choose your `~/.claude/projects` folder once, it is remembered (Chrome, Edge, Arc) |
+
+The first two find your Claude Code and Codex history by themselves.
+
+In the browser, files are read inside the page: nothing is uploaded.
 
 Want to see it first? [The demo](https://andreas97401.github.io/astro-wrapup/demo.html), or `npx github:Andreas97401/astro-wrapup --demo`.
 
@@ -61,6 +67,7 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 --all                        Your whole history
 --chatgpt <path>             Add a ChatGPT export (zip, folder or conversations.json)
 --out <file>                 Where to write the page
+--tmp                        Write the page to the system temp folder
 --anonymize                  Rename projects, drop top words
 --json                       Print the stats as JSON
 --demo                       Fake data, to preview

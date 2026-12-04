@@ -3,6 +3,7 @@
 // Everything runs on your machine. Nothing is uploaded.
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import { Acc } from "../src/acc.mjs";
 import { collectClaude } from "../src/claude.mjs";
@@ -24,6 +25,7 @@ const HELP = `
     --all                        Use your whole history instead of one year
     --chatgpt <path>             Add a ChatGPT export (zip, folder or conversations.json)
     --out <file>                 Where to write the page (default: ./astro-wrapup-<year>.html)
+    --tmp                        Write the page to the system temp folder instead
     --anonymize                  Replace project names and drop top words (for sharing the file)
     --json                       Print the stats as JSON instead of writing a page
     --demo                       Use fake data, to preview the page
@@ -45,6 +47,7 @@ function parse(argv) {
     else if (a === "--all") o.all = true;
     else if (a === "--chatgpt") o.chatgpt = next();
     else if (a === "--out") o.out = next();
+    else if (a === "--tmp") o.tmp = true;
     else if (a === "--anonymize") o.anonymize = true;
     else if (a === "--json") o.json = true;
     else if (a === "--demo") o.demo = true;
@@ -103,7 +106,8 @@ async function main() {
 
   const source = ["claude", "gpt", "both"].includes(o.source) ? o.source : claude && gpt ? "both" : claude ? "claude" : "gpt";
   const html = render({ year: o.all ? (fr ? "tout" : "all time") : year, lang, source, sources: { claude, gpt }, generated: Date.now(), hideNames: !!o.anonymize });
-  const out = path.resolve(o.out || `astro-wrapup-${o.all ? "all" : year}.html`);
+  const file = `astro-wrapup-${o.all ? "all" : year}.html`;
+  const out = path.resolve(o.out || (o.tmp ? path.join(os.tmpdir(), file) : file));
   fs.writeFileSync(out, html);
 
   const n = (x) => new Intl.NumberFormat(fr ? "fr-FR" : "en-US").format(x);

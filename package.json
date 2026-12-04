@@ -1,6 +1,6 @@
 {
   "name": "astro-wrapup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your year with Claude Code and GPT (Codex, ChatGPT), wrapped as a story. Local only, FR/EN, with Astro the mascot.",
   "type": "module",
   "bin": {
@@ -10,7 +10,9 @@
     "bin",
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "skills",
+    ".claude-plugin"
   ],
   "scripts": {
     "start": "node bin/wrapup.mjs",

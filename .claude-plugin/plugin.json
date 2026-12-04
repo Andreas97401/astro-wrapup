@@ -1,0 +1,9 @@
+{
+  "name": "astro-wrapup",
+  "version": "0.2.0",
+  "description": "Type /wrapup: reads your local Claude Code and Codex history and opens your year as a story, with Astro the mascot. Nothing leaves your computer.",
+  "author": { "name": "Andreas Adain" },
+  "repository": "https://github.com/Andreas97401/astro-wrapup",
+  "license": "MIT",
+  "keywords": ["wrapped", "year-in-review", "stats", "claude-code", "codex"]
+}

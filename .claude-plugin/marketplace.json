@@ -1,0 +1,12 @@
+{
+  "name": "astro-wrapup",
+  "owner": { "name": "Andreas Adain" },
+  "description": "Your year with Claude Code and GPT, wrapped as a story.",
+  "plugins": [
+    {
+      "name": "astro-wrapup",
+      "source": "./",
+      "description": "Type /wrapup: reads your local Claude Code and Codex history and opens your year as a story, with Astro the mascot."
+    }
+  ]
+}

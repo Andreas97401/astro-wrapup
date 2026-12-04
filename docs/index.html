@@ -94,6 +94,16 @@ body.hide-names .name { filter: blur(7px); }
 .drop-mode #srcSeg, .drop-mode #eye, .drop-mode #pause, .drop-mode .nav { display: none; }
 .drop { transition: box-shadow .2s; }
 .drop.over { box-shadow: inset 0 0 0 4px #ffd36b; }
+.drop { padding-top: 58px; padding-bottom: 26px; }
+.drop .mascot.center { width: 104px; height: 104px; }
+.drop .sub { font-size: 15px; margin-top: 6px; }
+.drop .kicker { margin-bottom: 0; }
+.drop .ctas { margin-top: 8px; gap: 6px; }
+.drop .cta { padding: 9px 13px; font-size: 13.5px; }
+.drop .small { font-size: 11.5px; margin-top: 4px; }
+.cmd { display: flex; gap: 8px; align-items: center; margin: 8px 0 6px; padding: 6px 6px 6px 14px; border-radius: 16px; background: #0006; box-shadow: inset 0 0 0 1px #ffffff26; }
+.cmd code { flex: 1; font: 600 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.cmd .cta { padding: 9px 14px; }
 .steps { margin: 14px 0 4px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.35; opacity: .9; }
 .steps b { font-weight: 800; }
 .meter { height: 8px; margin-top: 16px; border-radius: 99px; background: #ffffff22; overflow: hidden; }
@@ -409,9 +419,15 @@ const T = {
     q: (x) => `“${x}”`,
     dropTitle: "Drop your AI history here.",
     dropSub: "Your files are read inside this page. Nothing is uploaded, ever.",
-    dropSteps: ["<b>Claude Code</b>: the folder ~/.claude/projects (Finder: Cmd+Shift+G, paste the path)", "<b>Codex</b>: the folder ~/.codex/sessions", "<b>ChatGPT</b>: your export zip (Settings, Data controls, Export)"],
-    pickFolder: "Choose a folder", pickFiles: "Choose files", seeDemo: "See the demo",
-    dropPrivacy: "Prefer the terminal? npx github:Andreas97401/astro-wrapup",
+    cmdTitle: "Fastest: one command",
+    cmdHint: "Paste it in the Terminal. It finds your Claude Code and Codex history by itself.",
+    copyCmd: "Copy", cmdCopied: "Command copied. Paste it in the Terminal.",
+    orBrowser: "Or right here, in your browser",
+    pickClaude: "Choose my Claude folder", pickHint: "In the window: Cmd+Shift+G, paste ~/.claude/projects, then Open. Remembered for next time.",
+    rerun: (n) => `Run again with ${n}`, change: "Change",
+    addCodex: "Add Codex", addChatgpt: "Add ChatGPT export", seeDemo: "See the demo",
+    dropPrivacy: "ChatGPT keeps your history online: ask for the export (Settings, Data controls, Export), then add the zip.",
+    dropDenied: "Access refused. Choose the folder again.",
     dropReading: (n, d = 0) => `Reading your history: ${d} of ${n} files…`,
     dropNone: "No Claude Code, Codex or ChatGPT history found in these files.", allTime: "all time",
     save: "Save image", copy: "Copy", replay: "Replay", video: "Video",
@@ -540,9 +556,15 @@ const T = {
     q: (x) => `« ${x} »`,
     dropTitle: "Glisse ton historique IA ici.",
     dropSub: "Tes fichiers sont lus dans cette page. Rien n'est envoyé, jamais.",
-    dropSteps: ["<b>Claude Code</b> : le dossier ~/.claude/projects (Finder : Cmd+Maj+G, colle le chemin)", "<b>Codex</b> : le dossier ~/.codex/sessions", "<b>ChatGPT</b> : le zip de ton export (Réglages, Gestion des données, Exporter)"],
-    pickFolder: "Choisir un dossier", pickFiles: "Choisir des fichiers", seeDemo: "Voir la démo",
-    dropPrivacy: "Plutôt terminal ? npx github:Andreas97401/astro-wrapup",
+    cmdTitle: "Le plus rapide : une commande",
+    cmdHint: "Colle-la dans le Terminal : elle trouve toute seule ton historique Claude Code et Codex.",
+    copyCmd: "Copier", cmdCopied: "Commande copiée. Colle-la dans le Terminal.",
+    orBrowser: "Ou directement ici, dans ton navigateur",
+    pickClaude: "Choisir mon dossier Claude", pickHint: "Dans la fenêtre : Cmd+Maj+G, colle ~/.claude/projects, puis Ouvrir. Retenu pour la prochaine fois.",
+    rerun: (n) => `Relancer avec ${n}`, change: "Changer",
+    addCodex: "Ajouter Codex", addChatgpt: "Ajouter l'export ChatGPT", seeDemo: "Voir la démo",
+    dropPrivacy: "ChatGPT garde ton historique en ligne : demande l'export (Réglages, Gestion des données, Exporter), puis ajoute le zip.",
+    dropDenied: "Accès refusé. Choisis à nouveau le dossier.",
     dropReading: (n, d = 0) => `Lecture de ton historique : ${d} fichiers sur ${n}…`,
     dropNone: "Aucun historique Claude Code, Codex ou ChatGPT dans ces fichiers.", allTime: "tout",
     save: "Enregistrer l'image", copy: "Copier", replay: "Revoir", video: "Vidéo",
@@ -1202,15 +1224,64 @@ function showDrop(state = dropState) {
   $("slides").innerHTML = `<section class="slide on full bg-night drop" id="drop">
     <div class="grow"></div>
     <div class="mascot center">${astro(state.busy ? "think" : "wave excited")}</div>
-    <h1 style="margin-top:14px;font-size:clamp(30px,10cqi,48px)">${L.dropTitle}</h1>
+    <h1 style="margin-top:6px;font-size:clamp(26px,8.6cqi,40px)">${L.dropTitle}</h1>
     <p class="sub">${L.dropSub}</p>
-    <ol class="steps">${L.dropSteps.map((x) => `<li>${x}</li>`).join("")}</ol>
-    <div class="ctas" ${state.busy ? "hidden" : ""}><label class="cta">${L.pickFolder}<input type="file" id="pickDir" webkitdirectory multiple hidden></label><label class="cta ghost">${L.pickFiles}<input type="file" id="pickFiles" multiple accept=".jsonl,.json,.zip" hidden></label><a class="cta ghost" href="demo.html">${L.seeDemo}</a></div>
+    <div ${state.busy ? "hidden" : ""}>
+      <p class="kicker" style="margin-top:16px">${L.cmdTitle}</p>
+      <div class="cmd"><code>${CMD}</code><button class="cta" data-drop="copy">${L.copyCmd}</button></div>
+      <p class="small">${L.cmdHint}</p>
+      <p class="kicker" style="margin-top:18px">${L.orBrowser}</p>
+      <div class="ctas">${savedDirs.length
+        ? `<button class="cta" data-drop="rerun">${esc(L.rerun(savedDirs.map((h) => h.name).join(" + ")))}</button><button class="cta ghost" data-drop="pick">${L.change}</button>`
+        : `<button class="cta" data-drop="pick">${L.pickClaude}</button>`}</div>
+      ${savedDirs.length ? "" : `<p class="small">${L.pickHint}</p>`}
+      <div class="ctas"><button class="cta ghost" data-drop="add">${L.addCodex}</button><label class="cta ghost">${L.addChatgpt}<input type="file" id="pickFiles" multiple accept=".zip,.json,.jsonl" hidden></label><a class="cta ghost" href="demo.html">${L.seeDemo}</a></div>
+      <input type="file" id="pickDir" webkitdirectory multiple hidden>
+    </div>
     <div class="meter" ${state.busy ? "" : "hidden"}><i id="meterBar"></i></div>
     <p class="small" id="dropMsg" style="margin-top:12px">${esc(state.msg || L.dropPrivacy)}</p>
     <div class="grow"></div></section>`;
 }
 const KEEP = /\.(jsonl|json|zip)$/i;
+const CMD = "npx github:Andreas97401/astro-wrapup";
+let savedDirs = [], extraFiles = [];
+// Folder handles are kept in IndexedDB (Chrome, Edge, Arc), so next visit is one click.
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open("astro-wrapup", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("h");
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const tx = o.result.transaction("h", mode), r = fn(tx.objectStore("h")); tx.oncomplete = () => res(r.result); tx.onerror = () => rej(tx.error); };
+  });
+}
+const saveDirs = (list) => idb("readwrite", (st) => st.put(list, "dirs")).catch(() => {});
+const loadDirs = () => (window.showDirectoryPicker ? idb("readonly", (st) => st.get("dirs")).catch(() => null) : Promise.resolve(null));
+async function walkHandle(dir, prefix, out) {
+  for await (const [name, h] of dir.entries()) {
+    if (h.kind === "directory") await walkHandle(h, `${prefix}/${name}`, out);
+    else if (KEEP.test(name)) { const f = await h.getFile(); try { Object.defineProperty(f, "webkitRelativePath", { value: `${prefix}/${name}` }); } catch {} out.push(f); }
+  }
+}
+async function runSaved() {
+  const files = [...extraFiles];
+  for (const h of savedDirs) {
+    if ((await h.queryPermission({ mode: "read" })) !== "granted" && (await h.requestPermission({ mode: "read" })) !== "granted") return showDrop({ msg: t().dropDenied });
+    await walkHandle(h, h.name, files);
+  }
+  ingest(files);
+}
+async function pickFolder(add) {
+  if (!window.showDirectoryPicker) return $("pickDir").click();
+  let h;
+  try { h = await showDirectoryPicker({ id: add ? "astro-wrapup-more" : "astro-wrapup", mode: "read" }); } catch { return; }
+  savedDirs = add ? [...savedDirs.filter((x) => x.name !== h.name), h] : [h];
+  await saveDirs(savedDirs);
+  runSaved();
+}
+async function copyCmd() {
+  try { await navigator.clipboard.writeText(CMD); } catch { const r = document.createRange(), c = document.querySelector(".cmd code"); r.selectNodeContents(c); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
+  toast(t().cmdCopied);
+}
 async function entriesToFiles(items) {
   const out = [];
   const walk = async (entry) => {
@@ -1247,7 +1318,11 @@ async function ingest(files) {
     showDrop({ msg: String(err?.message || err) });
   }
 }
-document.addEventListener("change", (e) => { if (!WRAP && (e.target.id === "pickDir" || e.target.id === "pickFiles")) ingest([...e.target.files]); });
+document.addEventListener("change", (e) => {
+  if (WRAP) return;
+  if (e.target.id === "pickDir") ingest([...e.target.files, ...extraFiles]);
+  if (e.target.id === "pickFiles") { extraFiles = [...extraFiles, ...e.target.files]; savedDirs.length ? runSaved() : ingest(extraFiles); }
+});
 document.addEventListener("dragover", (e) => { if (WRAP) return; e.preventDefault(); $("drop")?.classList.add("over"); });
 document.addEventListener("dragleave", (e) => { if (!WRAP && !e.relatedTarget) $("drop")?.classList.remove("over"); });
 document.addEventListener("drop", async (e) => { if (WRAP) return; e.preventDefault(); ingest(await entriesToFiles([...e.dataTransfer.items])); });
@@ -1256,7 +1331,15 @@ document.addEventListener("drop", async (e) => { if (WRAP) return; e.preventDefa
 document.addEventListener("click", (e) => {
   const mas = e.target.closest(".mascot");
   if (mas) return poke(mas);
-  if (!WRAP) { const lb = e.target.closest("button[data-lang]"); if (lb) { lang = lb.dataset.lang; showDrop(); } return; }
+  if (!WRAP) {
+    const lb = e.target.closest("button[data-lang]"), d = e.target.closest("[data-drop]")?.dataset.drop;
+    if (lb) { lang = lb.dataset.lang; showDrop(); }
+    else if (d === "copy") copyCmd();
+    else if (d === "pick") pickFolder(false);
+    else if (d === "rerun") runSaved();
+    else if (d === "add") pickFolder(true);
+    return;
+  }
   const b = e.target.closest("button");
   if (b?.dataset.src && !b.disabled) { src = b.dataset.src; idx = 0; build(); }
   else if (b?.dataset.lang) { lang = b.dataset.lang; build(); }
@@ -1295,7 +1378,7 @@ function boot() {
 }
 blinkLoop();
 glanceLoop();
-if (WRAP) boot(); else showDrop();
+if (WRAP) boot(); else { showDrop(); loadDirs().then((d) => { if (d?.length && !WRAP) { savedDirs = d; showDrop(); } }); }
 </script>
 </body>
 </html>
