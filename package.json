@@ -1,0 +1,38 @@
+{
+  "name": "astro-wrapup",
+  "version": "0.1.0",
+  "description": "Your year with Claude Code and GPT (Codex, ChatGPT), wrapped as a story. Local only, FR/EN, with Astro the mascot.",
+  "type": "module",
+  "bin": {
+    "astro-wrapup": "bin/wrapup.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/wrapup.mjs",
+    "demo": "node bin/wrapup.mjs --demo",
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "codex",
+    "chatgpt",
+    "wrapped",
+    "year-in-review",
+    "stats"
+  ],
+  "author": "Andreas Adain",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andreas97401/astro-wrapup.git"
+  }
+}

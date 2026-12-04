@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astro Wrap-Up</title>
+<meta name="color-scheme" content="dark">
+<style>
+:root {
+  --night: #0b1026;
+  --ink: #17122e;
+  --sand: #f5ebdd;
+  --claude: #e07a55;
+  --gpt: #19b88f;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", system-ui, -apple-system, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--night); color: #fff; font-family: var(--text); -webkit-font-smoothing: antialiased; }
+body { overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 14px; user-select: none; -webkit-user-select: none; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff8, transparent), radial-gradient(1px 1px at 72% 12%, #fff6, transparent),
+  radial-gradient(1.6px 1.6px at 88% 64%, #c25cf2aa, transparent), radial-gradient(1px 1px at 30% 82%, #fff5, transparent),
+  radial-gradient(1.2px 1.2px at 52% 46%, #fff4, transparent), radial-gradient(1.8px 1.8px at 8% 70%, #7b6cf6aa, transparent); }
+
+/* Controls */
+.bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 5; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; backdrop-filter: blur(12px); }
+.seg button, .icon { appearance: none; border: 0; background: transparent; color: #fff; font: 600 13px/1 var(--round); padding: 8px 13px; border-radius: 999px; cursor: pointer; opacity: .72; transition: background .2s, opacity .2s, transform .2s; }
+.seg button:hover, .icon:hover { opacity: 1; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); opacity: 1; }
+.seg button:disabled { opacity: .28; cursor: not-allowed; }
+.seg button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.icon { background: #ffffff12; box-shadow: inset 0 0 0 1px #ffffff1a; padding: 8px 12px; }
+.icon[aria-pressed="true"] { background: #fff; color: var(--ink); }
+
+/* Story card */
+.stage { position: relative; height: min(calc(100vh - 92px), 860px); aspect-ratio: 9 / 16; max-width: calc(100vw - 28px); border-radius: 30px; overflow: hidden;
+  box-shadow: 0 40px 120px -30px #000c, 0 0 0 1px #ffffff14; isolation: isolate; container-type: inline-size; }
+@media (max-width: 560px) { body { padding: 0; gap: 0; justify-content: flex-start; } .bar { position: absolute; bottom: calc(12px + env(safe-area-inset-bottom)); left: 0; right: 0; } .stage { height: 100dvh; max-width: 100vw; width: 100vw; aspect-ratio: auto; border-radius: 0; } }
+.progress { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 4; }
+.progress i { flex: 1; height: 3px; border-radius: 3px; background: #ffffff38; overflow: hidden; }
+.progress i b { display: block; height: 100%; width: 0; background: #fff; }
+.progress i.done b { width: 100%; }
+.brand { position: absolute; top: 28px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; z-index: 4; font: 700 12px/1 var(--round); letter-spacing: .02em; opacity: .85; }
+.brand span { display: flex; align-items: center; gap: 6px; }
+.brand svg { width: 18px; height: 18px; }
+.nav { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 2fr; z-index: 3; }
+.nav div { cursor: pointer; }
+
+.slide { position: absolute; inset: 0; padding: 74px 26px 150px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; overflow: hidden; }
+.slide.full { padding-bottom: 36px; }
+.slide.on { opacity: 1; visibility: visible; transition: opacity .45s ease; z-index: 2; }
+.slide::after { content: ""; position: absolute; inset: -20%; pointer-events: none; z-index: -1; opacity: .35; mix-blend-mode: overlay;
+  background: radial-gradient(60% 40% at 80% 10%, #fff6, transparent 70%), radial-gradient(50% 35% at 10% 90%, #0006, transparent 70%); }
+.bg-night { background: radial-gradient(120% 80% at 70% 0%, #2b1f7a 0%, #141045 45%, #0b1026 100%); }
+.bg-violet { background: linear-gradient(160deg, #4b25c9 0%, #7b3fe4 55%, #c25cf2 100%); }
+.bg-pink { background: linear-gradient(165deg, #a3175c 0%, #e2457f 60%, #ff8a7a 100%); }
+.bg-orange { background: linear-gradient(160deg, #b8360c 0%, #f06a28 55%, #ffb347 100%); }
+.bg-teal { background: linear-gradient(165deg, #064e4a 0%, #0f8a78 55%, #3fd6ae 100%); }
+.bg-blue { background: linear-gradient(160deg, #142a7a 0%, #2f5be0 60%, #6aa8ff 100%); }
+.bg-sand { background: linear-gradient(170deg, #fbf3e8 0%, #f2e3cf 100%); color: var(--ink); }
+.bg-plum { background: linear-gradient(165deg, #2a0f3d 0%, #5c1e6e 55%, #a83a8c 100%); }
+.bg-duel { background: linear-gradient(90deg, #7a2f17 0%, #2a1840 50%, #0d5a48 100%); }
+
+.kicker { font: 800 12px/1 var(--round); letter-spacing: .14em; text-transform: uppercase; opacity: .78; margin-bottom: 14px; }
+h1, .big { font-family: var(--round); font-weight: 850; letter-spacing: -.035em; line-height: .95; }
+h1 { font-size: clamp(30px, 11cqi, 52px); }
+.big { font-size: clamp(54px, 22cqi, 104px); font-variant-numeric: tabular-nums; }
+.mid { font: 800 clamp(26px, 9cqi, 40px)/1.02 var(--round); letter-spacing: -.03em; }
+.sub { font-size: clamp(15px, 4.6cqi, 19px); line-height: 1.35; opacity: .9; margin-top: 12px; max-width: 28ch; }
+.sub b { font-weight: 750; }
+.small { font-size: 12px; opacity: .7; line-height: 1.4; }
+.grow { flex: 1; }
+.row { display: flex; gap: 10px; align-items: baseline; }
+.foot { margin-top: auto; }
+
+.in { opacity: 0; transform: translateY(18px); }
+.slide.on .in { animation: rise .7s cubic-bezier(.2, .9, .25, 1) forwards; }
+.slide.on .in:nth-child(2) { animation-delay: .12s; } .slide.on .in:nth-child(3) { animation-delay: .24s; }
+.slide.on .in:nth-child(4) { animation-delay: .36s; } .slide.on .in:nth-child(5) { animation-delay: .48s; }
+.slide.on .in:nth-child(6) { animation-delay: .6s; } .slide.on .in:nth-child(7) { animation-delay: .72s; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* Lists */
+.list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 18px; }
+.list li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 16px; background: #ffffff1c; backdrop-filter: blur(6px); }
+.bg-sand .list li { background: #17122e0d; }
+.list li:first-child { background: #fff; color: var(--ink); }
+.list .n { font: 850 20px/1 var(--round); opacity: .5; }
+.list .t { font: 750 16px/1.15 var(--round); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .v { font: 700 13px/1 var(--round); opacity: .75; font-variant-numeric: tabular-nums; }
+body.hide-names .name { filter: blur(7px); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { padding: 8px 13px; border-radius: 999px; background: #ffffff22; font: 700 14px/1 var(--round); }
+.bg-sand .chip { background: #17122e12; }
+.chip.hot { background: var(--ink); color: #fff; }
+.chip small { opacity: .6; margin-left: 5px; font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.stat { padding: 13px 14px; border-radius: 18px; background: #ffffff1c; }
+.bg-sand .stat { background: #17122e0d; }
+.stat b { display: block; font: 850 clamp(22px, 7.5cqi, 30px)/1 var(--round); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; font-size: 12.5px; opacity: .78; margin-top: 5px; line-height: 1.25; }
+
+/* Receipt */
+.receipt { margin-top: 16px; background: #fffdf8; color: #2a2238; border-radius: 6px; padding: 18px 18px 14px; font: 500 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; box-shadow: 0 20px 50px -20px #0009; position: relative; transform: rotate(-1.2deg); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: radial-gradient(circle at 6px 0, transparent 6px, #fffdf8 6.5px) 0 0 / 12px 10px repeat-x; }
+.receipt .l { display: flex; justify-content: space-between; gap: 10px; }
+.receipt .l span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1.5px dashed #2a223855; margin: 9px 0; }
+.receipt .tot { font-weight: 800; font-size: 16px; }
+.receipt .c { text-align: center; opacity: .6; font-size: 11px; }
+
+/* Duel */
+.duel { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px 10px; margin-top: 18px; align-items: center; }
+.duel .h { font: 850 15px/1 var(--round); padding: 9px 0; border-radius: 12px; text-align: center; }
+.duel .vs { font: 800 11px/1 var(--round); opacity: .6; text-transform: uppercase; letter-spacing: .1em; text-align: center; }
+.duel .a, .duel .b { font: 800 clamp(14px, 4.6cqi, 19px)/1 var(--round); white-space: nowrap; font-variant-numeric: tabular-nums; padding: 10px 12px; border-radius: 12px; background: #ffffff14; }
+.duel .a { text-align: right; } .duel .w { background: #fff; color: var(--ink); }
+.split { height: 18px; border-radius: 999px; overflow: hidden; display: flex; margin-top: 18px; box-shadow: 0 0 0 1px #ffffff30; }
+.split i { display: block; height: 100%; transition: width 1.2s cubic-bezier(.2, .9, .25, 1); }
+
+/* Charts */
+.clock { width: min(78%, 300px); margin: 6px auto 0; display: block; }
+.months { display: flex; align-items: flex-end; gap: 5px; height: 110px; margin-top: 18px; }
+.months div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.months i { width: 100%; border-radius: 6px 6px 3px 3px; background: #ffffff55; min-height: 3px; transform-origin: bottom; transform: scaleY(0); }
+.slide.on .months i { animation: grow .9s cubic-bezier(.2, .9, .25, 1) forwards; }
+.months i.top { background: #fff; }
+.months span { font: 700 10px/1 var(--round); opacity: .7; }
+@keyframes grow { to { transform: scaleY(1); } }
+
+/* Mascot: Astro, full render from astro-notch */
+.mascot { position: absolute; right: 12px; bottom: 10px; width: 132px; height: 132px; z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mascot.center { position: relative; right: auto; bottom: auto; width: 176px; height: 176px; margin: 0 auto; }
+.mascot.lg { width: 220px; height: 220px; }
+.say { position: absolute; right: 132px; bottom: 104px; max-width: 196px; min-height: 38px; padding: 10px 13px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink);
+  font: 650 13px/1.3 var(--round); box-shadow: 0 12px 30px -10px #0008; opacity: 0; transform: translateY(8px) scale(.9); transform-origin: 100% 100%; z-index: 4; pointer-events: none; }
+.still .say { opacity: 1; transform: none; }
+.say.show { animation: pop .45s cubic-bezier(.2, 1.5, .3, 1) forwards; }
+@keyframes pop { to { opacity: 1; transform: none; } }
+
+.astro { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 18px #0000004d); }
+.astro .root, .astro .corps, .astro .regard, .astro .yeux, .astro .oeil-g, .astro .oeil-d, .astro .sol { transform-box: view-box; }
+.astro .root { transform-origin: 50% 96%; }
+.astro .corps { transform-origin: 50% 92%; animation: breathe 3.4s ease-in-out infinite; }
+.astro .regard { transition: transform .18s cubic-bezier(.3, .7, .4, 1); }
+.astro .yeux { transform-origin: 50% 58%; transition: transform .2s; }
+.astro .oeil-g, .astro .oeil-d { transform-origin: 50% 58%; }
+.astro .sol { transform-origin: 50% 98%; animation: solBreathe 3.4s ease-in-out infinite; }
+.astro .laque { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
+.astro .joues ellipse { fill: #ff8fa3; opacity: 0; transition: opacity .4s; }
+.astro .content, .astro .clos, .astro .clin, .astro .bouche { fill: none; stroke: #1f1f1f; stroke-width: 4.5; stroke-linecap: round; opacity: 0; }
+.astro .bouche { stroke-width: 3.2; }
+.astro .spirale { fill: none; stroke: #1f1f1f; stroke-width: 2.4; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.astro .zz, .astro .spark, .astro .bang, .astro .dots, .astro .coeurs, .astro .etoiles, .astro .goutte { opacity: 0; }
+.astro .zz text { font: 800 13px var(--round); fill: #fff; }
+.astro .spark path { fill: #ffe08a; }
+.astro .bang { font: 900 22px var(--round); fill: #ffd36b; }
+.astro .dots circle { fill: #fff; }
+.astro .coeurs path { fill: #ff6b8b; }
+.astro .etoiles path { fill: #ffe08a; }
+.astro .goutte path { fill: #dff3ff; stroke: #3a8fd9; stroke-width: 1.2; }
+
+/* blink and look, driven by JS */
+.astro.cligne .yeux { animation: blinkOnce .2s ease-in-out; }
+.astro.cligne2 .yeux { animation: blinkOnce .18s ease-in-out 2; }
+/* entrance each time a slide shows */
+.slide.on .astro .root { animation: enter .9s cubic-bezier(.2, 1.45, .35, 1) both; }
+.mascot.center .astro .root, .slide.on .mascot.center .astro .root { animation: enterBig 1.1s cubic-bezier(.2, 1.4, .35, 1) both; }
+/* tap */
+.astro.boing .corps { animation: boing .6s cubic-bezier(.3, 1.6, .4, 1); }
+.astro.talk .corps { animation: talk .32s ease-in-out infinite alternate; }
+.astro.talk .bouche { opacity: 1; animation: mouth .16s ease-in-out infinite alternate; }
+
+/* moods */
+.astro.happy .yeux, .astro.excited .yeux { opacity: 0; }
+.astro.happy .content, .astro.excited .content { opacity: 1; }
+.astro.happy .joues ellipse, .astro.excited .joues ellipse, .astro.love .joues ellipse, .astro.wink .joues ellipse { opacity: .55; }
+.astro.happy .corps { animation: wiggle 2.6s ease-in-out infinite; }
+.astro.excited .spark { opacity: 1; }
+.astro.excited .spark path { transform-box: fill-box; transform-origin: center; animation: twinkle 1.3s ease-in-out infinite; }
+.astro.excited .spark path:nth-child(2) { animation-delay: .3s; } .astro.excited .spark path:nth-child(3) { animation-delay: .6s; } .astro.excited .spark path:nth-child(4) { animation-delay: .9s; }
+.astro.excited .corps { animation: hop .9s cubic-bezier(.3, 0, .3, 1) infinite; }
+.astro.excited .sol { animation: solHop .9s cubic-bezier(.3, 0, .3, 1) infinite; }
+.astro.wave .corps { animation: wave 1.5s ease-in-out infinite; }
+.astro.sleep .yeux { opacity: 0; } .astro.sleep .clos { opacity: 1; }
+.astro.sleep .corps { animation: breathe 4.6s ease-in-out infinite; }
+.astro.sleep .zz { opacity: 1; } .astro.sleep .zz text { animation: zz 2.6s ease-in-out infinite; } .astro.sleep .zz text:nth-child(2) { animation-delay: 1.3s; }
+.astro.wow .bang { opacity: 1; animation: twinkle .9s infinite; }
+.astro.wow .yeux { transform: scale(1.16); }
+.astro.wow .corps { animation: jolt 2.4s cubic-bezier(.3, 1.6, .4, 1) infinite; }
+.astro.sweat .goutte { opacity: 1; } .astro.sweat .goutte path { animation: drip 1.8s ease-in infinite; }
+.astro.think .dots { opacity: 1; } .astro.think .dots circle { animation: dot 1.2s infinite; }
+.astro.think .dots circle:nth-child(2) { animation-delay: .2s; } .astro.think .dots circle:nth-child(3) { animation-delay: .4s; }
+.astro.think .regard { transform: translate(-2px, -2.5px) !important; }
+.astro.love .coeurs { opacity: 1; } .astro.love .coeurs path { animation: heart 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.astro.love .coeurs path:nth-child(2) { animation-delay: .7s; } .astro.love .coeurs path:nth-child(3) { animation-delay: 1.4s; }
+.astro.love .yeux { opacity: 0; } .astro.love .content { opacity: 1; }
+.astro.dizzy .etoiles { opacity: 1; animation: orbit 2.4s linear infinite; transform-box: view-box; transform-origin: 50% 12%; }
+.astro.dizzy .corps { animation: sway 2.4s ease-in-out infinite; }
+.astro.dizzy .yeux { opacity: 0; } .astro.dizzy .spirale { opacity: 1; animation: roll 1.6s linear infinite; }
+.astro.wink .oeil-d { opacity: 0; } .astro.wink .clin { opacity: 1; } .astro.wink .corps { animation: wiggle 2.6s ease-in-out infinite; }
+
+@keyframes breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.03, .97); } }
+@keyframes solBreathe { 50% { transform: scaleX(1.05); } }
+@keyframes blinkOnce { 50% { transform: scaleY(.08); } }
+@keyframes enter { 0% { transform: translateY(40px) scale(.2); opacity: 0; } 60% { transform: translateY(-8px) scale(1.08, .94); opacity: 1; } 100% { transform: none; } }
+@keyframes enterBig { 0% { transform: translateY(120px) scale(.3) rotate(-14deg); opacity: 0; } 55% { transform: translateY(-14px) scale(1.06, .95) rotate(4deg); opacity: 1; } 100% { transform: none; } }
+@keyframes boing { 0% { transform: scale(1); } 25% { transform: scale(1.18, .82); } 50% { transform: scale(.9, 1.12) translateY(-6px); } 75% { transform: scale(1.04, .97); } 100% { transform: none; } }
+@keyframes talk { to { transform: translateY(-1.5px) scale(1.01, .99); } }
+@keyframes mouth { from { transform: scaleY(.4); } to { transform: none; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-1.5deg); } 80% { transform: rotate(0); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) scale(1.05, .95); } 35% { transform: translateY(-12px) scale(.96, 1.05); } 55% { transform: translateY(-14px) scale(1); } 85% { transform: translateY(0) scale(1.06, .93); } }
+@keyframes solHop { 0%, 100% { transform: scaleX(1.05); opacity: 1; } 50% { transform: scaleX(.65); opacity: .5; } }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(7deg); } }
+@keyframes jolt { 0%, 70%, 100% { transform: none; } 76% { transform: translateY(-9px) scale(.95, 1.07); } 84% { transform: translateY(0) scale(1.06, .94); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1) rotate(0); } 50% { opacity: .3; transform: scale(.55) rotate(45deg); } }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+@keyframes dot { 50% { transform: translateY(-4px); } }
+@keyframes heart { 0% { opacity: 0; transform: translateY(8px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) scale(1.1); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes roll { to { transform: rotate(360deg); } }
+@keyframes drip { 0% { opacity: 0; transform: translateY(-4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+@keyframes float { 50% { transform: translateY(-4px); } }
+
+/* confetti for the big reveals */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.confetti i { position: absolute; top: -12px; width: 8px; height: 13px; border-radius: 2px; opacity: 0; }
+.slide.on .confetti i { animation: fall var(--d) cubic-bezier(.25, .6, .4, 1) var(--w) forwards; }
+@keyframes fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), 105cqh) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .astro *, .confetti i, .slide.on .in { animation: none !important; } .slide.on .in { opacity: 1; transform: none; } }
+
+.cta { appearance: none; border: 0; cursor: pointer; padding: 13px 18px; border-radius: 999px; background: #fff; color: var(--ink); font: 800 15px/1 var(--round); position: relative; z-index: 4; }
+.cta.ghost { background: #ffffff22; color: #fff; }
+.ctas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; position: relative; z-index: 4; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 999px; font: 700 13px var(--round); opacity: 0; transition: .3s; z-index: 10; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+.paused .progress { opacity: .45; }
+.stage.light .brand { color: var(--ink); }
+.stage.light .progress i { background: #17122e26; } .stage.light .progress i b { background: var(--ink); }
+.still .in, .still .say { animation: none !important; opacity: 1 !important; transform: none !important; }
+.still .months i { animation: none !important; transform: none !important; }
+.still .astro .root { animation: none !important; opacity: 1 !important; transform: none !important; }
+.still .confetti { display: none; }
+@media (max-width: 560px) { .mascot { bottom: 70px; } .say { bottom: 150px; } .slide { padding-bottom: 200px; } .slide.full { padding-bottom: 80px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="mPeau" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".36" stop-color="#f7f8fa"/><stop offset=".72" stop-color="#d8dfea"/><stop offset="1" stop-color="#929dad"/></radialGradient>
+  <radialGradient id="mPeauChaud" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff3e4"/><stop offset=".36" stop-color="#ffd3aa"/><stop offset=".72" stop-color="#f2a66c"/><stop offset="1" stop-color="#d27d44"/></radialGradient>
+  <radialGradient id="mReflet" cx=".35" cy=".26" r=".32"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mOmbre" x1="0" y1="0" x2="0" y2="1"><stop offset=".48" stop-color="#3e4660" stop-opacity="0"/><stop offset="1" stop-color="#3e4660" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="mOeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b332c"/><stop offset="1" stop-color="#0c0a09"/></linearGradient>
+  <radialGradient id="mSol" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<div class="bar" role="toolbar">
+  <div class="seg" id="srcSeg"></div>
+  <div class="seg" id="langSeg"><button data-lang="fr">FR</button><button data-lang="en">EN</button></div>
+  <button class="icon" id="eye" aria-pressed="false" title="Hide project names">◐</button>
+  <button class="icon" id="pause" aria-pressed="false" title="Pause">❚❚</button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="progress" id="progress"></div>
+  <div class="brand"><span id="brandL"></span><span id="brandR"></span></div>
+  <div id="slides"></div>
+  <div class="nav"><div id="prev"></div><div id="next"></div></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const WRAP = /*__DATA__*/null;
+
+/* ---------- Words ---------- */
+const T = {
+  en: {
+    claude: "Claude", gpt: "GPT", both: "Both",
+    wrapped: "Wrap-Up", hide: "Hide project names", pause: "Pause",
+    introHello: "Hey, it's Astro.",
+    introTitle: (y, who) => `Your ${y} with ${who}, wrapped.`,
+    introSub: "I read your logs on this computer. Nothing left it. Tap to start.",
+    keepNote: (d) => `Your history starts on ${d}. Claude Code deletes old transcripts after 30 days unless you raise cleanupPeriodDays.`,
+    and: "&",
+    sayIntro: "I've been watching. Lovingly.",
+    convKick: "Conversations",
+    convSub: (s, d) => `prompts typed, over <b>${s}</b> sessions and <b>${d}</b> different days.`,
+    convSay: (n) => n > 2000 ? "That's a lot of talking. I'm impressed. And a bit tired." : "Every one of them, counted.",
+    timeKick: "Time together",
+    timeUnit: "hours",
+    timeSub: (w, m) => `side by side. That's <b>${w}</b> full workdays, or <b>${m}</b> movies you didn't watch.`,
+    longest: (h, p, d) => `Longest session: <b>${h}</b>${p ? ` on <span class="name">${p}</span>` : ""}, on ${d}.`,
+    timeSay: "I needed a nap after that one.",
+    tokKick: "Tokens",
+    tokSub: (n) => `processed. Written back to you: about <b>${n}</b> novels' worth of words.`,
+    tokRatio: (who, r) => `For every word you typed, ${who} wrote <b>${r}</b>.`,
+    tokEst: "Estimated from text length (the ChatGPT export has no token counts).",
+    tokSay: "Don't worry, I only counted them.",
+    recKick: "The receipt",
+    recTitle: "If you had paid per token",
+    recTotal: "TOTAL",
+    recFoot: "Estimate at public API list prices. Not what you actually paid.",
+    recThanks: "THANK YOU, COME AGAIN",
+    recSay: "Good thing you didn't get this bill.",
+    clockKick: "Your clock",
+    peak: (h) => `Peak hour: <b>${h}</b>`,
+    clockTypes: { night: "Night shift", early: "Early riser", lunch: "Lunch-break hacker", office: "Office hours", evening: "Evening builder" },
+    midnight: (n) => `You prompted after midnight <b>${n}</b> times.`,
+    clockSayNight: "Go to bed. I mean it.",
+    clockSayDay: "Respectable hours. Your parents would be proud.",
+    calKick: "Your calendar",
+    busiest: (d, n) => `Busiest day: <b>${d}</b>, with <b>${n}</b> prompts.`,
+    streak: (n) => `day streak`,
+    streakSub: (a, b) => `from ${a} to ${b}. Your longest run without a day off.`,
+    weekend: (p) => `<b>${p}%</b> of it happened on weekends.`,
+    calSay: "Some people call that a habit.",
+    projKick: "Your top projects",
+    projSub: "Where most of your prompts went.",
+    prompts: "prompts", hrs: "h",
+    projSay: "Number one never stood a chance.",
+    toolKick: "Your top tool",
+    toolSub: (n) => `called <b>${n}</b> times on your behalf.`,
+    models: "Models on repeat",
+    agents: (n) => `<b>${n}</b> sub-agents sent off to work for you.`,
+    toolSay: "Busy hands. None of them mine.",
+    wordKick: "Your words",
+    wordSub: "The words you used the most in your prompts.",
+    repeat: (w, n) => `You typed "<b>${w}</b>" <b>${n}</b> times. A true director.`,
+    slash: (w, n) => `Favourite command: <b>${w}</b> (${n}x).`,
+    wordSay: "I'd recognise your voice anywhere.",
+    manKick: "Please, thanks & %$#!",
+    polite: "times you said please or thanks",
+    sorry: "apologies to a machine",
+    rage: "moments of frustration",
+    interrupts: "times you stopped it mid-sentence",
+    caps: "prompts written IN ALL CAPS",
+    compactions: "memory wipes (context compacted)",
+    absolute: "times it told you \"you're absolutely right\"",
+    questions: "questions asked",
+    manSayNice: "Polite. When the robots take over, you're on the safe list.",
+    manSayRage: "We've all been there. Breathe.",
+    perKick: "Your AI personality",
+    perSay: "I've been doing this a while. I'm never wrong.",
+    per: {
+      conductor: ["The Conductor", "You don't do the work, you orchestrate it. Agents in every direction, and you at the podium."],
+      delegator: ["The Delegator", "One prompt, a dozen actions. You hand over the keys and come back to results."],
+      director: ["The Director", "Cut! You steer hard and stop the take the second it drifts. Nothing ships without your nod."],
+      diplomat: ["The Diplomat", "Please, thanks, sorry. You treat your AI like a colleague. It notices. Probably."],
+      night: ["The Night Shift", "Your best ideas show up when everyone else is asleep. So do your prompts."],
+      early: ["The Early Riser", "Coffee, prompt, ship. Half your work is done before the first meeting."],
+      novelist: ["The Novelist", "Your prompts are chapters. Context, constraints, examples: nothing left to chance."],
+      sprinter: ["The Speedrunner", "Short prompts, fast loops, no small talk. Go, continue, ship."],
+      machine: ["The Machine", "Every single day. Weekends included. Rest is a rumour."],
+      weekend: ["The Weekend Warrior", "Monday to Friday is for the day job. Saturday is for building the real thing."],
+      builder: ["The Builder", "Steady, curious, always shipping something. The backbone of the AI era."],
+    },
+    trait: { conductor: "Orchestrator", delegator: "Delegates a lot", director: "Steers hard", diplomat: "Polite", night: "Night owl", early: "Early bird", novelist: "Long prompts", sprinter: "Short prompts", machine: "Daily streaks", weekend: "Weekend builder", builder: "Steady" },
+    duelKick: "Claude vs GPT",
+    duelSub: "Who did you really spend the year with?",
+    duelRows: ["Prompts", "Sessions", "Hours", "Tokens", "Peak hour"],
+    mainKick: "Your main",
+    mainSub: (who, p) => `<b>${p}%</b> of your prompts went to ${who}.`,
+    mainSayBoth: "Dual-wielding. Bold.",
+    mainSayOne: "Loyalty. I respect that.",
+    shareKick: "Your year, one card",
+    shareTitle: (y, who) => `My ${y} with ${who}`,
+    sPrompts: "prompts", sHours: "hours", sTokens: "tokens", sStreak: "day streak", sPeak: "peak hour", sTool: "top tool",
+    save: "Save image", copy: "Copy", replay: "Replay",
+    saved: "Image saved", copied: "Copied to clipboard",
+    shareSay: "Post it. I want to be famous.",
+    noData: "No logs found for this source.",
+    months: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  },
+  fr: {
+    claude: "Claude", gpt: "GPT", both: "Les deux",
+    wrapped: "Wrap-Up", hide: "Masquer les noms de projets", pause: "Pause",
+    introHello: "Salut, c'est Astro.",
+    introTitle: (y, who) => `Ton ${y} avec ${who}, en résumé.`,
+    introSub: "J'ai lu tes logs sur cet ordinateur. Rien n'en est sorti. Touche pour commencer.",
+    keepNote: (d) => `Ton historique commence le ${d}. Claude Code efface les vieux échanges après 30 jours, sauf si tu augmentes cleanupPeriodDays.`,
+    and: "et",
+    sayIntro: "Je t'ai observé. Avec tendresse.",
+    convKick: "Conversations",
+    convSub: (s, d) => `prompts envoyés, sur <b>${s}</b> sessions et <b>${d}</b> jours différents.`,
+    convSay: (n) => n > 2000 ? "Ça fait beaucoup de paroles. Je suis impressionné. Et un peu fatigué." : "Chacun d'eux, compté.",
+    timeKick: "Temps passé ensemble",
+    timeUnit: "heures",
+    timeSub: (w, m) => `côte à côte. Soit <b>${w}</b> journées de travail, ou <b>${m}</b> films que tu n'as pas regardés.`,
+    longest: (h, p, d) => `Plus longue session : <b>${h}</b>${p ? ` sur <span class="name">${p}</span>` : ""}, le ${d}.`,
+    timeSay: "Après celle-là, j'ai fait une sieste.",
+    tokKick: "Tokens",
+    tokSub: (n) => `traités. Ce qu'on t'a répondu représente environ <b>${n}</b> romans.`,
+    tokRatio: (who, r) => `Pour chaque mot que tu as tapé, ${who} en a écrit <b>${r}</b>.`,
+    tokEst: "Estimé d'après la longueur des textes (l'export ChatGPT ne donne pas les tokens).",
+    tokSay: "T'inquiète, je les ai juste comptés.",
+    recKick: "Le ticket de caisse",
+    recTitle: "Si tu avais payé au token",
+    recTotal: "TOTAL",
+    recFoot: "Estimation au tarif public de l'API. Pas ce que tu as réellement payé.",
+    recThanks: "MERCI DE VOTRE VISITE",
+    recSay: "Heureusement que tu n'as pas reçu cette facture.",
+    clockKick: "Ton horloge",
+    peak: (h) => `Heure de pointe : <b>${h}</b>`,
+    clockTypes: { night: "Équipe de nuit", early: "Lève-tôt", lunch: "Codeur de pause déj", office: "Heures de bureau", evening: "Bâtisseur du soir" },
+    midnight: (n) => `Tu as écrit après minuit <b>${n}</b> fois.`,
+    clockSayNight: "Va te coucher. Je suis sérieux.",
+    clockSayDay: "Des horaires respectables. Tes parents seraient fiers.",
+    calKick: "Ton calendrier",
+    busiest: (d, n) => `Jour le plus chargé : <b>${d}</b>, avec <b>${n}</b> prompts.`,
+    streak: (n) => `jours d'affilée`,
+    streakSub: (a, b) => `du ${a} au ${b}. Ta plus longue série sans un jour de pause.`,
+    weekend: (p) => `<b>${p} %</b> le week-end.`,
+    calSay: "Certains appellent ça une habitude.",
+    projKick: "Tes projets phares",
+    projSub: "Là où sont partis la plupart de tes prompts.",
+    prompts: "prompts", hrs: "h",
+    projSay: "Le numéro un n'a laissé aucune chance aux autres.",
+    toolKick: "Ton outil numéro un",
+    toolSub: (n) => `appelé <b>${n}</b> fois pour toi.`,
+    models: "Les modèles en boucle",
+    agents: (n) => `<b>${n}</b> sous-agents envoyés au travail pour toi.`,
+    toolSay: "Des mains bien occupées. Aucune n'est à moi.",
+    wordKick: "Tes mots",
+    wordSub: "Les mots qui reviennent le plus dans tes prompts.",
+    repeat: (w, n) => `Tu as tapé « <b>${w}</b> » <b>${n}</b> fois. Un vrai réalisateur.`,
+    slash: (w, n) => `Commande préférée : <b>${w}</b> (${n} fois).`,
+    wordSay: "Je reconnaîtrais ta voix entre mille.",
+    manKick: "Merci, pardon et %$#!",
+    polite: "fois où tu as dit merci ou s'il te plaît",
+    sorry: "excuses présentées à une machine",
+    rage: "moments de frustration",
+    interrupts: "fois où tu l'as coupé en pleine phrase",
+    caps: "prompts écrits EN MAJUSCULES",
+    compactions: "trous de mémoire (contexte compacté)",
+    absolute: "fois où on t'a dit « tu as tout à fait raison »",
+    questions: "questions posées",
+    manSayNice: "Poli. Quand les robots prendront le pouvoir, tu seras sur la liste des gentils.",
+    manSayRage: "On est tous passés par là. Respire.",
+    perKick: "Ta personnalité IA",
+    perSay: "Je fais ça depuis longtemps. Je ne me trompe jamais.",
+    per: {
+      conductor: ["Le Chef d'orchestre", "Tu ne fais pas le travail, tu le diriges. Des agents dans tous les sens, et toi au pupitre."],
+      delegator: ["Le Délégateur", "Un prompt, une douzaine d'actions. Tu donnes les clés et tu reviens chercher le résultat."],
+      director: ["Le Réalisateur", "Coupez ! Tu tiens la barre et tu arrêtes la prise dès que ça dérive. Rien ne sort sans ton accord."],
+      diplomat: ["Le Diplomate", "Merci, s'il te plaît, pardon. Tu traites ton IA comme un collègue. Elle le remarque. Sans doute."],
+      night: ["L'Équipe de nuit", "Tes meilleures idées arrivent quand tout le monde dort. Tes prompts aussi."],
+      early: ["Le Lève-tôt", "Café, prompt, livraison. La moitié du travail est faite avant la première réunion."],
+      novelist: ["Le Romancier", "Tes prompts sont des chapitres. Contexte, contraintes, exemples : rien n'est laissé au hasard."],
+      sprinter: ["Le Sprinteur", "Prompts courts, boucles rapides, pas de bavardage. Vas-y, continue, livre."],
+      machine: ["La Machine", "Tous les jours. Week-ends compris. Le repos est une rumeur."],
+      weekend: ["Le Guerrier du week-end", "Du lundi au vendredi, le boulot. Le samedi, tu construis le vrai projet."],
+      builder: ["Le Bâtisseur", "Régulier, curieux, toujours en train de livrer quelque chose. La colonne vertébrale de l'ère IA."],
+    },
+    trait: { conductor: "Chef d'orchestre", delegator: "Délègue beaucoup", director: "Tient la barre", diplomat: "Poli", night: "Oiseau de nuit", early: "Lève-tôt", novelist: "Prompts longs", sprinter: "Prompts courts", machine: "Séries quotidiennes", weekend: "Bâtisseur du week-end", builder: "Régulier" },
+    duelKick: "Claude contre GPT",
+    duelSub: "Avec qui as-tu vraiment passé l'année ?",
+    duelRows: ["Prompts", "Sessions", "Heures", "Tokens", "Heure de pointe"],
+    mainKick: "Ton IA principale",
+    mainSub: (who, p) => `<b>${p} %</b> de tes prompts sont allés à ${who}.`,
+    mainSayBoth: "Deux IA à la fois. Audacieux.",
+    mainSayOne: "La fidélité. Je respecte.",
+    shareKick: "Ton année, en une carte",
+    shareTitle: (y, who) => `Mon ${y} avec ${who}`,
+    sPrompts: "prompts", sHours: "heures", sTokens: "tokens", sStreak: "jours d'affilée", sPeak: "heure de pointe", sTool: "outil n°1",
+    save: "Enregistrer l'image", copy: "Copier", replay: "Revoir",
+    saved: "Image enregistrée", copied: "Copiée dans le presse-papiers",
+    shareSay: "Publie-la. Je veux être célèbre.",
+    noData: "Aucun log trouvé pour cette source.",
+    months: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  },
+};
+
+/* ---------- Mascot (Astro, from astro-notch) ---------- */
+const BODY = "M46 8 Q50 5 56 29 C72 32 83 43 86 57 Q90 68 96 73 Q97 76 81 74 C74 87 60 94 44 93 C25 92 12 79 12 61 C12 47 21 37 32 30 Q37 15 46 8 Z";
+const EYES = [[35, 47, 39.5, 56.5], [52, 51, 56.5, 60.5]];
+const STAR = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z"/>`;
+const HEART = (x, y, k) => `<path d="M${x} ${y + 4 * k} C${x - 7 * k} ${y - 1 * k} ${x - 3 * k} ${y - 6 * k} ${x} ${y - 2.5 * k} C${x + 3 * k} ${y - 6 * k} ${x + 7 * k} ${y - 1 * k} ${x} ${y + 4 * k} Z"/>`;
+function astro(mood = "", warm = false) {
+  const eye = ([x, y, cx, cy], i) => `<g class="${i ? "oeil-d" : "oeil-g"}" style="transform-origin:${cx}px ${cy}px"><rect x="${x}" y="${y}" width="9" height="19" rx="4.5" fill="url(#mOeil)" transform="rotate(24 ${cx} ${cy})"/><circle cx="${x + 5.76}" cy="${y + 4.1}" r="1.65" fill="#fff" transform="rotate(24 ${cx} ${cy})"/></g>`;
+  return `<svg class="astro ${mood}" viewBox="0 0 100 100" aria-hidden="true"><g class="root">
+    <ellipse class="sol" cx="50" cy="98" rx="27" ry="3.6" fill="url(#mSol)"/>
+    <g class="corps"><path d="${BODY}" fill="url(#${warm ? "mPeauChaud" : "mPeau"})"/><path d="${BODY}" fill="url(#mOmbre)"/><path d="${BODY}" fill="url(#mReflet)"/>
+      <path class="laque" d="M19 52 Q23 42 32 39 M35 37 L38 36"/>
+      <g class="joues"><ellipse cx="29" cy="70" rx="5.2" ry="3"/><ellipse cx="68" cy="74" rx="5.2" ry="3"/></g>
+      <g class="regard"><g class="yeux">${EYES.map(eye).join("")}</g></g>
+      <path class="content" d="M34 58 q6 -7 12 0 M51 62 q6 -7 12 0"/><path class="clos" d="M32 55 q4 4 9 1 M50 59 q4 4 9 1"/>
+      <path class="clin" d="M51.5 61 q4.5 3.5 9 0"/>${[[39.5, 56.5], [56.5, 60.5]].map(([cx, cy]) => `<path class="spirale" d="M${cx} ${cy} m-1.3 0 a1.3 1.3 0 1 1 2.6 0 a2.6 2.6 0 1 1 -5.2 0 a3.9 3.9 0 1 1 7.8 0 a5.2 5.2 0 1 1 -10.4 0 a6.5 6.5 0 1 1 13 0"/>`).join("")}<path class="bouche" d="M44 72 q4 3.5 8 0" style="transform-box:fill-box;transform-origin:center"/>
+      <g class="goutte"><path d="M76 34 q-4.6 6.6 0 9.8 q4.6 -3.2 0 -9.8 Z"/></g></g>
+    <g class="zz"><text x="76" y="24">z</text><text x="86" y="12">Z</text></g>
+    <g class="spark">${STAR(14, 22, 5)}${STAR(91, 36, 4)}${STAR(10, 78, 3.4)}${STAR(84, 10, 3)}</g>
+    <g class="dots"><circle cx="72" cy="14" r="3"/><circle cx="82" cy="14" r="3"/><circle cx="92" cy="14" r="3"/></g>
+    <g class="coeurs">${HEART(82, 26, 1.5)}${HEART(93, 14, 1.1)}${HEART(72, 10, .85)}</g>
+    <g class="etoiles">${STAR(32, 6, 4)}${STAR(68, 6, 3.4)}${STAR(50, 0, 3)}</g>
+    <text class="bang" x="82" y="22">!</text></g></svg>`;
+}
+
+/* Living mascot: eyes follow you, random blinks, tap reactions, talking bubble */
+const QUIPS = {
+  en: ["Hey! That tickles.", "Boop.", "I'm working here.", "Again? Fine.", "Yes, I'm real. Mostly.", "Careful, I bounce.", "You found my secret button."],
+  fr: ["Hé ! Ça chatouille.", "Boop.", "Je travaille, là.", "Encore ? Bon, d'accord.", "Oui, je suis vrai. Presque.", "Attention, je rebondis.", "Tu as trouvé mon bouton secret."],
+};
+let lookX = 0, lookY = 0, lastMove = 0;
+function liveAstro() { return document.querySelector(".slide.on .astro") || document.querySelector(".brand .astro"); }
+function aim() {
+  const a = document.querySelector(".slide.on .astro");
+  if (!a || a.classList.contains("think")) return;
+  const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.55;
+  const dx = lookX - cx, dy = lookY - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260);
+  a.querySelector(".regard").style.transform = `translate(${((dx / d) * 3 * k).toFixed(2)}px, ${((dy / d) * 2.4 * k).toFixed(2)}px)`;
+}
+addEventListener("pointermove", (e) => { lookX = e.clientX; lookY = e.clientY; lastMove = performance.now(); aim(); });
+function blinkLoop() {
+  const a = liveAstro();
+  if (a) { const c = Math.random() < 0.2 ? "cligne2" : "cligne"; a.classList.add(c); setTimeout(() => a.classList.remove(c), 450); }
+  setTimeout(blinkLoop, 1800 + Math.random() * 3800);
+}
+function glanceLoop() {
+  const a = document.querySelector(".slide.on .astro");
+  if (a && performance.now() - lastMove > 2500 && !a.classList.contains("think")) {
+    const g = [[0, 0], [-3, 0.5], [3, 0.5], [2, -2], [-2, -2], [0, 2]][Math.floor(Math.random() * 6)];
+    a.querySelector(".regard").style.transform = `translate(${g[0]}px, ${g[1]}px)`;
+  }
+  setTimeout(glanceLoop, 1200 + Math.random() * 2200);
+}
+function typeSay(el, text) {
+  clearInterval(el._t);
+  const a = el.parentElement.querySelector(".astro");
+  el.textContent = "";
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  a?.classList.add("talk");
+  let i = 0;
+  el._t = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    if (i >= text.length) { clearInterval(el._t); a?.classList.remove("talk"); }
+  }, 24);
+}
+function poke(m) {
+  const a = m.querySelector(".astro");
+  a.classList.remove("boing"); void a.getBBox(); a.classList.add("boing");
+  setTimeout(() => a.classList.remove("boing"), 650);
+  let say = m.parentElement.querySelector(".say");
+  if (!say) { say = document.createElement("div"); say.className = "say"; m.after(say); }
+  const q = QUIPS[lang];
+  typeSay(say, q[Math.floor(Math.random() * q.length)]);
+}
+function confetti(slide) {
+  if (!slide || slide.querySelector(".confetti") || !slide.dataset.confetti) return;
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["#ffd36b", "#ff6b8b", "#7b6cf6", "#3fd6ae", "#ffffff", "#e07a55"];
+  box.innerHTML = Array.from({ length: 60 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[Math.floor(Math.random() * cols.length)]};--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() - .5) * 900}deg;--d:${2.2 + Math.random() * 2}s;--w:${Math.random() * .8}s;width:${5 + Math.random() * 6}px;height:${8 + Math.random() * 8}px"></i>`).join("");
+  slide.prepend(box);
+}
+
+/* ---------- Helpers ---------- */
+let lang = (WRAP.lang || (navigator.language || "en").slice(0, 2)) === "fr" ? "fr" : "en";
+const t = () => T[lang];
+const nf = (n, o = {}) => new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US", o).format(n);
+const compact = (n) => nf(n, { notation: "compact", maximumFractionDigits: n >= 1e9 ? 2 : 1 });
+const usd = (n) => nf(n, { style: "currency", currency: "USD", maximumFractionDigits: n >= 100 ? 0 : 2 });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const dfmt = (d, o = { day: "numeric", month: "long" }) => new Date(d).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", o);
+const hourLabel = (h) => (lang === "fr" ? `${h} h` : h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 pm" : `${h - 12} pm`);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const keyToDate = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+
+function mergeTop(a = [], b = [], key = "count") {
+  const m = new Map();
+  for (const x of [...a, ...b]) {
+    const cur = m.get(x.name) || { ...x, [key]: 0 };
+    cur[key] += x[key] || 0;
+    if (x.minutes) cur.minutes = (cur.minutes || 0) + (m.has(x.name) ? x.minutes : 0);
+    m.set(x.name, cur);
+  }
+  return [...m.values()].sort((p, q) => q[key] - p[key]);
+}
+function merge(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const counts = {};
+  for (const k of new Set([...Object.keys(a.counts), ...Object.keys(b.counts)])) counts[k] = k === "longestPrompt" ? Math.max(a.counts[k] || 0, b.counts[k] || 0) : (a.counts[k] || 0) + (b.counts[k] || 0);
+  const daily = { ...a.daily };
+  for (const [k, v] of Object.entries(b.daily)) daily[k] = (daily[k] || 0) + v;
+  const tok = {};
+  for (const k of ["input", "output", "cacheRead", "cacheWrite", "total"]) tok[k] = a.tokens[k] + b.tokens[k];
+  tok.estimated = a.tokens.estimated || b.tokens.estimated;
+  return {
+    label: "both", first: Math.min(a.first, b.first), last: Math.max(a.last, b.last),
+    sessions: a.sessions + b.sessions, activeMinutes: a.activeMinutes + b.activeMinutes, counts, tokens: tok,
+    costUSD: a.costUSD, daily, hours: a.hours.map((v, i) => v + b.hours[i]), weekdays: a.weekdays.map((v, i) => v + b.weekdays[i]),
+    projects: mergeTop(a.projects, b.projects, "prompts").slice(0, 5), tools: mergeTop(a.tools, b.tools).slice(0, 6),
+    models: [...a.models, ...b.models].sort((p, q) => q.tokens - p.tokens || q.replies - p.replies).slice(0, 5),
+    slash: mergeTop(a.slash, b.slash).slice(0, 3), repeats: mergeTop(a.repeats, b.repeats).slice(0, 3), words: mergeTop(a.words, b.words).slice(0, 30),
+    longestSession: (a.longestSession?.minutes || 0) >= (b.longestSession?.minutes || 0) ? a.longestSession : b.longestSession,
+  };
+}
+
+function derive(S) {
+  const days = Object.keys(S.daily).sort();
+  let best = { n: 0 }, run = 0, start = null, prev = null;
+  for (const k of days) {
+    const d = keyToDate(k);
+    if (prev && (d - prev) / 864e5 < 1.5) run++;
+    else { run = 1; start = d; }
+    if (run > best.n) best = { n: run, from: start, to: d };
+    prev = d;
+  }
+  const busiest = days.reduce((m, k) => (S.daily[k] > (m?.n || 0) ? { k, n: S.daily[k] } : m), null);
+  const months = Array(12).fill(0);
+  for (const k of days) months[keyToDate(k).getMonth()] += S.daily[k];
+  const P = Math.max(1, S.counts.prompts);
+  const share = (from, to) => { let s = 0; for (let h = from; h !== to; h = (h + 1) % 24) s += S.hours[h]; return s / P; };
+  const peak = S.hours.indexOf(Math.max(...S.hours));
+  const nightS = share(22, 5), earlyS = share(5, 9), lunchS = share(12, 14), eveningS = share(18, 22);
+  const clock = nightS > 0.25 ? "night" : earlyS > 0.22 ? "early" : peak >= 18 && peak < 22 ? "evening" : peak >= 12 && peak < 14 && lunchS > .2 ? "lunch" : "office";
+  const avg = S.counts.promptChars / P;
+  const scores = {
+    conductor: (S.counts.agents / P) * 3,
+    delegator: (S.counts.toolCalls / P) / 20,
+    director: (S.counts.interrupts / P) * 15,
+    diplomat: (S.counts.polite / P) * 4,
+    night: nightS * 2.5,
+    early: earlyS * 2.6,
+    novelist: avg > 400 ? avg / 1000 : 0,
+    sprinter: avg < 90 ? (90 - avg) / 90 : 0,
+    machine: best.n / 40,
+    weekend: (S.counts.weekend / P) * 2,
+    builder: 0.35,
+  };
+  const ranked = Object.entries(scores).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+  return {
+    activeDays: days.length, streak: best, busiest, months, peak, clock, ranked, persona: ranked[0],
+    hours: S.activeMinutes / 60, weekendPct: Math.round((S.counts.weekend / P) * 100),
+    novels: Math.max(1, Math.round((S.tokens.output * 0.75) / 90000)),
+    ratio: Math.max(1, Math.round(S.tokens.output / Math.max(1, S.counts.promptChars / 4))),
+  };
+}
+
+/* ---------- Slides ---------- */
+function who(src) { return src === "both" ? `Claude ${t().and} GPT` : t()[src]; }
+
+function slidesFor(src) {
+  const L = t();
+  const C = WRAP.sources.claude, G = WRAP.sources.gpt;
+  const S = src === "both" ? merge(C, G) : WRAP.sources[src];
+  const D = derive(S);
+  const out = [];
+  const add = (bg, mood, html, say, opts = {}) => out.push({ bg, mood, html, say, ...opts });
+  const name = who(src);
+
+  const keepNote = src !== "gpt" && C && C.first > new Date(WRAP.year, 0, 20).getTime() && WRAP.year === new Date(C.last).getFullYear()
+    ? `<p class="small in" style="margin-top:14px">${L.keepNote(dfmt(C.first))}</p>` : "";
+  add("bg-night", "wave excited", `
+    <div class="grow"></div>
+    <div class="mascot center lg in">${astro("wave excited")}</div>
+    <p class="kicker in" style="margin-top:18px">${L.introHello}</p>
+    <h1 class="in">${L.introTitle(WRAP.year, name)}</h1>
+    <p class="sub in">${L.introSub}</p>${keepNote}<div class="grow"></div>`, "", { noMascot: true });
+
+  if (src === "both") {
+    const pc = C.counts.prompts, pg = G.counts.prompts, tot = Math.max(1, pc + pg);
+    const main = pc >= pg ? "claude" : "gpt", pct = Math.round((Math.max(pc, pg) / tot) * 100);
+    add("bg-duel", pct > 80 ? "happy" : "excited", `
+      <p class="kicker in">${L.mainKick}</p>
+      <div class="big in" style="color:${main === "claude" ? "#ffb59a" : "#8ff0d2"}">${L[main]}</div>
+      <p class="sub in">${L.mainSub(L[main], pct)}</p>
+      <div class="split in"><i style="width:${(pc / tot) * 100}%;background:var(--claude)"></i><i style="width:${(pg / tot) * 100}%;background:var(--gpt)"></i></div>
+      <div class="row in" style="justify-content:space-between;margin-top:8px"><span class="small">Claude · ${nf(pc)}</span><span class="small">GPT · ${nf(pg)}</span></div>`,
+      pct > 80 ? L.mainSayOne : L.mainSayBoth);
+    const dc = derive(C), dg = derive(G);
+    const rows = [
+      [C.counts.prompts, G.counts.prompts, nf], [C.sessions, G.sessions, nf], [dc.hours, dg.hours, (v) => nf(Math.round(v))],
+      [C.tokens.total, G.tokens.total, compact], [dc.peak, dg.peak, hourLabel, true],
+    ];
+    add("bg-duel", "wow", `
+      <p class="kicker in">${L.duelKick}</p><h1 class="in" style="font-size:clamp(26px,8.5cqi,38px)">${L.duelSub}</h1>
+      <div class="duel in"><div class="h" style="background:var(--claude)">Claude</div><div></div><div class="h" style="background:var(--gpt)">GPT</div>
+      ${rows.map(([a, b, f, neutral], i) => `<div class="a ${!neutral && a > b ? "w" : ""}">${f(a)}</div><div class="vs">${L.duelRows[i]}</div><div class="b ${!neutral && b > a ? "w" : ""}">${f(b)}</div>`).join("")}</div>`, "");
+  }
+
+  add("bg-violet", "wow", `
+    <p class="kicker in">${L.convKick}</p>
+    <div class="big in" data-count="${S.counts.prompts}">${nf(S.counts.prompts)}</div>
+    <p class="sub in">${L.convSub(nf(S.sessions), nf(D.activeDays))}</p>`, L.convSay(S.counts.prompts));
+
+  const ls = S.longestSession;
+  const lh = ls ? (ls.minutes >= 60 ? `${Math.floor(ls.minutes / 60)} h ${String(ls.minutes % 60).padStart(2, "0")}` : `${ls.minutes} min`) : "";
+  add("bg-orange", "think", `
+    <p class="kicker in">${L.timeKick}</p>
+    <div class="row in"><div class="big" data-count="${Math.round(D.hours)}">${nf(Math.round(D.hours))}</div><div class="mid" style="opacity:.85">${L.timeUnit}</div></div>
+    <p class="sub in">${L.timeSub(nf(Math.round(D.hours / 8)), nf(Math.round(D.hours / 2)))}</p>
+    ${ls ? `<p class="sub in" style="margin-top:20px">${L.longest(lh, ls.project && esc(ls.project), dfmt(ls.date))}</p>` : ""}`, L.timeSay, { mood: "sleep" });
+
+  add("bg-blue", "dizzy", `
+    <p class="kicker in">${L.tokKick}</p>
+    <div class="big in">${compact(S.tokens.total)}</div>
+    <p class="sub in">${L.tokSub(nf(D.novels))}</p>
+    ${S.counts.promptChars ? `<p class="mid in" style="margin-top:22px;font-size:clamp(20px,6.6cqi,28px)">${L.tokRatio(name, nf(D.ratio))}</p>` : ""}
+    ${S.tokens.estimated ? `<p class="small in" style="margin-top:12px">${L.tokEst}</p>` : ""}`, L.tokSay);
+
+  if (src !== "gpt" && C && C.costUSD > 0) {
+    const lines = C.models.filter((m) => m.tokens > 0).slice(0, 4);
+    add("bg-teal", "wow sweat", `
+      <p class="kicker in">${L.recKick}</p><h1 class="in" style="font-size:clamp(26px,8.5cqi,38px)">${L.recTitle}</h1>
+      <div class="receipt in"><div class="c">ASTRO WRAP-UP · ${WRAP.year}</div><hr>
+      ${lines.map((m) => `<div class="l"><span>${esc(m.name.replace(/^claude-/, ""))}</span><span>${compact(m.tokens)} tok</span></div>`).join("")}
+      <hr><div class="l tot"><span>${L.recTotal}</span><span>${usd(C.costUSD)}</span></div><hr><div class="c">${L.recThanks}</div></div>
+      <p class="small in" style="margin-top:22px">${L.recFoot}</p>`, L.recSay);
+  }
+
+  const max = Math.max(1, ...S.hours);
+  const bars = S.hours.map((v, h) => {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2, r0 = 38, r1 = 38 + (v / max) * 58;
+    const x0 = 100 + Math.cos(a) * r0, y0 = 100 + Math.sin(a) * r0, x1 = 100 + Math.cos(a) * r1, y1 = 100 + Math.sin(a) * r1;
+    return `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${h === D.peak ? "#ffd36b" : "#fff"}" stroke-opacity="${h === D.peak ? 1 : 0.35 + 0.65 * (v / max)}" stroke-width="7" stroke-linecap="round"/>`;
+  }).join("");
+  const night = D.clock === "night";
+  add("bg-plum", night ? "sleep" : "happy", `
+    <p class="kicker in">${L.clockKick}</p>
+    <h1 class="in">${L.clockTypes[D.clock]}</h1>
+    <svg class="clock in" viewBox="0 0 200 200">${bars}
+      ${[0, 6, 12, 18].map((h) => { const a = (h / 24) * Math.PI * 2 - Math.PI / 2; return `<text x="${100 + Math.cos(a) * 24}" y="${104 + Math.sin(a) * 24}" text-anchor="middle" fill="#fff" fill-opacity=".6" font-size="9" font-weight="700">${h}</text>`; }).join("")}</svg>
+    <p class="sub in">${L.peak(hourLabel(D.peak))}${S.counts.afterMidnight ? `<br>${L.midnight(nf(S.counts.afterMidnight))}` : ""}</p>`, night ? L.clockSayNight : L.clockSayDay);
+
+  const mmax = Math.max(1, ...D.months), mtop = D.months.indexOf(mmax);
+  add("bg-pink", "happy", `
+    <p class="kicker in">${L.calKick}</p>
+    <div class="row in"><div class="big">${nf(D.streak.n)}</div><div class="mid" style="opacity:.85">${L.streak(D.streak.n)}</div></div>
+    <p class="sub in">${D.streak.n > 1 ? L.streakSub(dfmt(D.streak.from), dfmt(D.streak.to)) : ""}</p>
+    ${D.busiest ? `<p class="sub in">${L.busiest(dfmt(keyToDate(D.busiest.k)), nf(D.busiest.n))}</p>` : ""}
+    <div class="months in">${D.months.map((v, i) => `<div><i class="${i === mtop ? "top" : ""}" style="height:${Math.max(3, (v / mmax) * 100)}%;animation-delay:${i * 40}ms"></i><span>${L.months[i]}</span></div>`).join("")}</div>
+    <p class="sub in">${L.weekend(D.weekendPct)}</p>`, L.calSay);
+
+  if (S.projects.length) {
+    add("bg-sand", "excited", `
+      <p class="kicker in">${L.projKick}</p><h1 class="in">${L.projSub}</h1>
+      <ol class="list in">${S.projects.map((p, i) => `<li><span class="n">${i + 1}</span><span class="t name">${esc(p.name)}</span><span class="v">${nf(p.prompts)} ${L.prompts}</span></li>`).join("")}</ol>`, L.projSay, { warm: true });
+  }
+
+  if (S.tools.length) {
+    const top = S.tools[0];
+    add("bg-teal", "think", `
+      <p class="kicker in">${L.toolKick}</p>
+      <div class="big in" style="font-size:clamp(44px,17cqi,84px);word-break:break-word">${esc(top.name)}</div>
+      <p class="sub in">${L.toolSub(nf(top.count))}</p>
+      <div class="chips in">${S.tools.slice(1, 6).map((x) => `<span class="chip">${esc(x.name)}<small>${compact(x.count)}</small></span>`).join("")}</div>
+      ${S.models.length ? `<p class="kicker in" style="margin-top:24px">${L.models}</p><div class="chips in">${S.models.slice(0, 4).map((m, i) => `<span class="chip ${i ? "" : "hot"}">${esc(m.name)}</span>`).join("")}</div>` : ""}
+      ${S.counts.agents ? `<p class="sub in" style="margin-top:18px">${L.agents(nf(S.counts.agents))}</p>` : ""}`, L.toolSay);
+  }
+
+  if (S.words.length) {
+    const wmax = S.words[0].count;
+    const rep = S.repeats[0], sl = S.slash[0];
+    add("bg-sand", "wink", `
+      <p class="kicker in">${L.wordKick}</p><h1 class="in" style="font-size:clamp(26px,8.5cqi,38px)">${L.wordSub}</h1>
+      <div class="chips in">${S.words.slice(0, 14).map((w, i) => `<span class="chip ${i < 1 ? "hot" : ""}" style="font-size:${13 + Math.round((w.count / wmax) * 9)}px">${esc(w.name)}<small>${nf(w.count)}</small></span>`).join("")}</div>
+      ${rep && rep.count > 2 ? `<p class="sub in" style="margin-top:20px">${L.repeat(esc(rep.name), nf(rep.count))}</p>` : ""}
+      ${sl && sl.count > 2 ? `<p class="sub in">${L.slash(esc(sl.name), nf(sl.count))}</p>` : ""}`, L.wordSay, { warm: true });
+  }
+
+  const c = S.counts;
+  const man = [
+    [c.polite, L.polite], [c.rage, L.rage], [c.interrupts, L.interrupts], [c.sorry, L.sorry],
+    [c.absolutelyRight, L.absolute], [c.compactions, L.compactions], [c.caps, L.caps], [c.questions, L.questions],
+  ].filter(([v]) => v > 0).slice(0, 6);
+  if (man.length) {
+    const nice = c.polite >= c.rage;
+    add("bg-orange", nice ? "love" : "wow sweat", `
+      <p class="kicker in">${L.manKick}</p>
+      <div class="stats in">${man.map(([v, l]) => `<div class="stat"><b>${nf(v)}</b><span>${l}</span></div>`).join("")}</div>`,
+      nice ? L.manSayNice : L.manSayRage, { warm: nice });
+  }
+
+  const [pn, pd] = L.per[D.persona];
+  add("bg-night", "excited", `
+    <p class="kicker in">${L.perKick}</p>
+    <div class="grow"></div>
+    <div class="mascot center in">${astro("excited")}</div>
+    <h1 class="in" style="margin-top:18px;font-size:clamp(34px,12cqi,58px)">${pn}</h1>
+    <p class="sub in">${pd}</p>
+    <div class="chips in">${D.ranked.slice(0, 3).map((k, i) => `<span class="chip ${i ? "" : "hot"}" style="${i ? "" : "background:#fff;color:var(--ink)"}">${L.trait[k]}</span>`).join("")}</div>
+    <div class="grow"></div>`, "", { noMascot: true, confetti: true });
+
+  out.push({ share: true, confetti: true, bg: "bg-violet", S, D, name, src });
+  return out;
+}
+
+function shareSlide(s) {
+  const L = t(), S = s.S, D = s.D;
+  const tiles = shareTiles(S, D);
+  return `
+    <p class="kicker in">${L.shareKick}</p>
+    <div class="row in" style="align-items:center;gap:14px"><div style="width:74px;height:74px;flex:none">${astro("happy")}</div>
+      <div><div class="small" style="opacity:.85">${esc(L.shareTitle(WRAP.year, s.name))}</div><div class="mid">${L.per[D.persona][0]}</div></div></div>
+    <div class="stats in">${tiles.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="ctas in"><button class="cta" data-act="save">${L.save}</button><button class="cta ghost" data-act="copy">${L.copy}</button><button class="cta ghost" data-act="replay">${L.replay}</button></div>
+    <p class="small foot in" style="margin-top:14px">github.com/${WRAP.repo}</p>`;
+}
+function shareTiles(S, D) {
+  const L = t();
+  return [
+    [nf(S.counts.prompts), L.sPrompts], [nf(Math.round(D.hours)), L.sHours],
+    [compact(S.tokens.total), L.sTokens], [nf(D.streak.n), L.sStreak],
+    [hourLabel(D.peak), L.sPeak], [S.tools[0]?.name || "-", L.sTool],
+  ];
+}
+
+/* ---------- Player ---------- */
+const $ = (id) => document.getElementById(id);
+const DUR = 7000;
+let src = WRAP.source, deck = [], idx = 0, startedAt = 0, elapsed = 0, paused = false, raf = 0;
+
+function available(s) { return s === "both" ? !!(WRAP.sources.claude && WRAP.sources.gpt) : !!WRAP.sources[s]; }
+
+function controls() {
+  const L = t();
+  $("srcSeg").innerHTML = ["claude", "gpt", "both"].map((s) => `<button data-src="${s}" aria-pressed="${s === src}" ${available(s) ? "" : `disabled title="${L.noData}"`}>${s === "both" ? "" : `<span class="dot" style="background:var(--${s})"></span>`}${L[s]}</button>`).join("");
+  document.querySelectorAll("#langSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("eye").title = L.hide;
+  $("pause").title = L.pause;
+  $("brandL").innerHTML = `${astro("")}Astro ${L.wrapped}`;
+  $("brandR").textContent = `${src === "both" ? "Claude + GPT" : L[src]} · ${WRAP.year}`;
+  document.documentElement.lang = lang;
+}
+
+function build() {
+  deck = slidesFor(src);
+  $("slides").innerHTML = deck.map((s, i) => {
+    if (s.share) return `<section class="slide full ${s.bg}" data-i="${i}" data-confetti="1">${shareSlide(s)}</section>`;
+    const m = s.noMascot ? "" : `<div class="mascot" role="button" aria-label="Astro">${astro(s.mood, s.warm)}</div>${s.say ? `<div class="say" data-say="${esc(s.say)}"></div>` : ""}`;
+    return `<section class="slide ${s.noMascot ? "full " : ""}${s.bg}" data-i="${i}" ${s.confetti ? "data-confetti=1" : ""}>${s.html}${m}</section>`;
+  }).join("");
+  $("progress").innerHTML = deck.map(() => "<i><b></b></i>").join("");
+  controls();
+  go(Math.min(idx, deck.length - 1), true);
+}
+
+function go(i, keep) {
+  idx = Math.max(0, Math.min(deck.length - 1, i));
+  document.querySelectorAll(".slide").forEach((el, k) => el.classList.toggle("on", k === idx));
+  document.querySelectorAll(".progress i").forEach((el, k) => { el.classList.toggle("done", k < idx); el.querySelector("b").style.width = k < idx ? "100%" : "0"; });
+  $("stage").classList.toggle("light", deck[idx]?.bg === "bg-sand");
+  elapsed = 0;
+  startedAt = performance.now();
+  const cur = document.querySelector(`.slide[data-i="${idx}"]`);
+  countUp(cur);
+  document.querySelectorAll(".slide .confetti").forEach((c) => c.remove());
+  confetti(cur);
+  clearTimeout(go._say);
+  document.querySelectorAll(".say").forEach((el) => { clearInterval(el._t); el.classList.remove("show"); });
+  const say = cur?.querySelector(".say[data-say]");
+  if (say) {
+    if (document.body.classList.contains("still")) { say.textContent = say.dataset.say; say.classList.add("show"); }
+    else go._say = setTimeout(() => typeSay(say, say.dataset.say), 1100);
+  }
+  setTimeout(aim, 60);
+}
+function tick(now) {
+  if (!paused) {
+    const p = Math.min(1, (elapsed + now - startedAt) / DUR);
+    const bar = document.querySelectorAll(".progress i b")[idx];
+    if (bar) bar.style.width = p * 100 + "%";
+    if (p >= 1 && idx < deck.length - 1) go(idx + 1);
+  }
+  raf = requestAnimationFrame(tick);
+}
+function setPaused(v) {
+  if (v === paused) return;
+  if (v) elapsed += performance.now() - startedAt; else startedAt = performance.now();
+  paused = v;
+  document.body.classList.toggle("paused", v);
+  $("pause").setAttribute("aria-pressed", v);
+  $("pause").textContent = v ? "▶" : "❚❚";
+}
+function countUp(slide) {
+  if (document.body.classList.contains("still")) return;
+  slide?.querySelectorAll("[data-count]").forEach((el) => {
+    const end = +el.dataset.count, t0 = performance.now();
+    const step = (now) => { const p = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - p, 3); el.textContent = nf(Math.round(end * e)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); }
+
+/* ---------- Share image (canvas, 1080x1920) ---------- */
+async function shareImage() {
+  const s = deck[deck.length - 1], L = t(), S = s.S, D = s.D;
+  const W = 1080, H = 1920, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#2b1f7a"); g.addColorStop(.55, "#5b33d6"); g.addColorStop(1, "#c25cf2");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 2.6, 0, 7); x.fill(); }
+  const font = (w, px) => `${w} ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
+  drawAstro(x, W / 2 - 180, 170, 360);
+  x.fillStyle = "#fff"; x.textAlign = "center";
+  x.font = font(700, 40); x.globalAlpha = .85; x.fillText(L.shareTitle(WRAP.year, s.name), W / 2, 640); x.globalAlpha = 1;
+  x.font = font(850, 96); fitText(x, L.per[D.persona][0], W / 2, 750, W - 140, 96, 850);
+  const tiles = shareTiles(S, D);
+  tiles.forEach(([v, l], i) => {
+    const cx = 90 + (i % 2) * 460, cy = 860 + Math.floor(i / 2) * 270;
+    x.fillStyle = "rgba(255,255,255,.14)"; roundRect(x, cx, cy, 440, 240, 40); x.fill();
+    x.fillStyle = "#fff"; x.textAlign = "left"; fitText(x, String(v), cx + 40, cy + 120, 360, 84, 850, "left");
+    x.font = font(600, 34); x.globalAlpha = .8; x.fillText(l, cx + 40, cy + 185); x.globalAlpha = 1;
+  });
+  x.textAlign = "center"; x.font = font(700, 34); x.globalAlpha = .75; x.fillText(`Astro Wrap-Up · github.com/${WRAP.repo}`, W / 2, H - 90); x.globalAlpha = 1;
+  return new Promise((r) => cv.toBlob(r, "image/png"));
+}
+function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
+  let size = px;
+  do { x.font = `${w} ${size}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; size -= 4; } while (x.measureText(txt).width > maxW && size > 20);
+  x.textAlign = align; x.fillText(txt, X, Y);
+}
+function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function drawAstro(x, X, Y, size) {
+  x.save(); x.translate(X, Y); x.scale(size / 100, size / 100);
+  const body = new Path2D(BODY);
+  const sol = x.createRadialGradient(50, 98, 0, 50, 98, 27); sol.addColorStop(0, "rgba(0,0,0,.35)"); sol.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = sol; x.beginPath(); x.ellipse(50, 98, 27, 3.6, 0, 0, 7); x.fill();
+  const skin = x.createRadialGradient(38, 30, 0, 38, 30, 80);
+  [["0", "#fff"], [".36", "#f7f8fa"], [".72", "#d8dfea"], ["1", "#929dad"]].forEach(([o, c]) => skin.addColorStop(+o, c));
+  x.fillStyle = skin; x.fill(body);
+  const sh = x.createLinearGradient(0, 0, 0, 100); sh.addColorStop(.48, "rgba(62,70,96,0)"); sh.addColorStop(1, "rgba(62,70,96,.3)"); x.fillStyle = sh; x.fill(body);
+  const hl = x.createRadialGradient(35, 26, 0, 35, 26, 32); hl.addColorStop(0, "rgba(255,255,255,.95)"); hl.addColorStop(.4, "rgba(255,255,255,.38)"); hl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = hl; x.fill(body);
+  x.strokeStyle = "rgba(255,255,255,.75)"; x.lineWidth = 2.4; x.lineCap = "round"; x.stroke(new Path2D("M19 52 Q23 42 32 39 M35 37 L38 36"));
+  x.fillStyle = "rgba(255,143,163,.55)"; [[29, 70], [68, 74]].forEach(([cx, cy]) => { x.beginPath(); x.ellipse(cx, cy, 5.2, 3, 0, 0, 7); x.fill(); });
+  x.strokeStyle = "#1f1f1f"; x.lineWidth = 4.5; x.stroke(new Path2D("M34 58 q6 -7 12 0 M51 62 q6 -7 12 0"));
+  x.fillStyle = "#ffe08a"; [[14, 22, 5], [91, 36, 4], [84, 10, 3]].forEach(([sx, sy, r]) => x.fill(new Path2D(STAR(sx, sy, r).match(/d="([^"]+)"/)[1])));
+  x.restore();
+}
+async function act(a) {
+  if (a === "replay") return go(0);
+  const blob = await shareImage();
+  if (a === "copy" && navigator.clipboard && window.ClipboardItem) {
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); return toast(t().copied); } catch {}
+  }
+  const u = URL.createObjectURL(blob), el = document.createElement("a");
+  el.href = u; el.download = `astro-wrapup-${WRAP.year}-${src}.png`; el.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+  toast(t().saved);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", (e) => {
+  const mas = e.target.closest(".mascot");
+  if (mas) return poke(mas);
+  const b = e.target.closest("button");
+  if (b?.dataset.src && !b.disabled) { src = b.dataset.src; idx = 0; build(); }
+  else if (b?.dataset.lang) { lang = b.dataset.lang; build(); }
+  else if (b?.dataset.act) act(b.dataset.act);
+  else if (b?.id === "eye") { const on = !document.body.classList.contains("hide-names"); document.body.classList.toggle("hide-names", on); b.setAttribute("aria-pressed", on); }
+  else if (b?.id === "pause") setPaused(!paused);
+  else if (e.target.id === "next") go(idx + 1);
+  else if (e.target.id === "prev") go(idx - 1);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") go(idx + 1);
+  else if (e.key === "ArrowLeft") go(idx - 1);
+  else if (e.key === " ") { e.preventDefault(); setPaused(!paused); }
+});
+let holdT, held = false, wasPaused = false;
+$("stage").addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button")) return;
+  held = false; wasPaused = paused;
+  holdT = setTimeout(() => { held = true; setPaused(true); }, 260);
+});
+$("stage").addEventListener("pointerup", () => { clearTimeout(holdT); if (held && !wasPaused) setPaused(false); });
+$("stage").addEventListener("click", (e) => { if (held) { e.stopPropagation(); held = false; } }, true);
+
+const Q = new URLSearchParams(location.search);
+if (Q.get("src")) src = Q.get("src");
+if (Q.get("lang")) lang = Q.get("lang") === "fr" ? "fr" : "en";
+if (!available(src)) src = available("claude") ? "claude" : "gpt";
+if (WRAP.hideNames) { document.body.classList.add("hide-names"); $("eye").setAttribute("aria-pressed", "true"); }
+build();
+blinkLoop();
+glanceLoop();
+if (Q.has("s")) { setPaused(true); if (Q.has("still")) document.body.classList.add("still"); go(+Q.get("s")); }
+raf = requestAnimationFrame(tick);
+</script>
+</body>
+</html>
