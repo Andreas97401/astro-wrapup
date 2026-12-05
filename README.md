@@ -40,6 +40,7 @@ Want to see it first? [An example](https://andreas97401.github.io/astro-wrapup/d
 | Manners | Thank yous, sorrys, ALL CAPS moments, "you're absolutely right" count |
 | Your AI personality | The Conductor, the Director, the Night Shift, the Machine... |
 | Share card | Save a 1080x1920 image, copy it, or export a 20-second MP4 story for LinkedIn, Instagram or TikTok |
+| Credits | Who made it, and the link to make your own |
 
 Astro reacts to every slide: blinks, follows your cursor, gets dizzy on big numbers, sweats over the receipt. Tap him.
 
