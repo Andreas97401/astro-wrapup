@@ -56,7 +56,9 @@ Claude Code only keeps 30 days of history by default. When that is all there is,
 |---|---|
 | Claude Code | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR`) |
 | Claude Code, older months | `~/.claude/history.jsonl`: every prompt you typed, kept after the transcripts are cleaned up (prompts, days and hours, no tokens) |
+| Claude desktop app | its own Claude Code sessions (Cowork), kept out of reach of the 30-day cleanup |
 | Codex | `~/.codex/sessions` (or `$CODEX_HOME`) |
+| Codex, older months | the Codex app's databases (`~/.codex/state_N.sqlite`, `thread_history_N.sqlite`), read-only: threads whose rollout file is gone (Node 22.5+; tokens as one total per thread, so the cost is an estimate) |
 | claude.ai | your data export: Settings, Privacy, Export data, then `--export path/to/export.zip` |
 | ChatGPT | your data export: Settings, Data controls, Export data, then `--export path/to/export.zip` |
 

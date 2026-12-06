@@ -12,13 +12,26 @@ export function claudeDirs() {
   return [path.join(claudeBase(), "projects")];
 }
 
+// The Claude desktop app keeps its own Claude Code transcripts (Cowork / local agent sessions), each in its
+// own .claude/projects folder, out of reach of the CLI's cleanup: often the only trace of the early months.
+export function claudeAppDirs() {
+  const home = os.homedir();
+  const base =
+    process.platform === "darwin" ? path.join(home, "Library", "Application Support", "Claude")
+    : process.platform === "win32" ? path.join(process.env.APPDATA || path.join(home, "AppData", "Roaming"), "Claude")
+    : path.join(process.env.XDG_CONFIG_HOME || path.join(home, ".config"), "Claude");
+  return [path.join(base, "local-agent-mode-sessions")];
+}
+const IN_PROJECTS = `${path.sep}.claude${path.sep}projects${path.sep}`;
+
 // The default run reads ~/.claude/projects and ~/.claude/history.jsonl. Custom dirs read no history unless given.
-export async function collectClaude(acc, { dirs, history, onProgress } = {}) {
+export async function collectClaude(acc, { dirs, appDirs, history, onProgress } = {}) {
   if (!dirs) {
     dirs = claudeDirs();
     if (history === undefined) history = path.join(claudeBase(), "history.jsonl");
+    if (appDirs === undefined) appDirs = claudeAppDirs();
   }
-  const files = dirs.flatMap((d) => listFiles(d, ".jsonl"));
+  const files = [...dirs.flatMap((d) => listFiles(d, ".jsonl")), ...(appDirs || []).flatMap((d) => listFiles(d, ".jsonl").filter((f) => f.includes(IN_PROJECTS)))];
   const seen = claudeSeen();
   let done = 0;
   const skipped = [];
