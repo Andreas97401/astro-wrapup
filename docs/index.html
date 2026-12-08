@@ -1336,7 +1336,7 @@ function fitSlide(sl) {
   const shrink = (min) => { while (!fits() && k > min) zoom(Math.round((k - 0.04) * 100) / 100); return fits(); };
   if (!shrink(0.92) && say) { sl.classList.add("nosay"); floor = Math.min(base, mTop); zoom(1); }
   if (!shrink(0.92)) {
-    const extras = [...sl.querySelectorAll(".opt, .chips .chip:nth-child(n+3), .list li:nth-child(n+4)")].reverse();
+    const extras = [...sl.querySelectorAll(".opt, .chips .chip:nth-child(n+3), .list li:nth-child(n+4), .share .stat:nth-child(n+5), .share a.site")].reverse();
     for (const el of extras) { el.classList.add("cut"); if (fits()) break; }
   }
   shrink(0.6);
@@ -1410,7 +1410,8 @@ function drawCard(x, W, H, bounce = 0) {
   const s = shareCard(), L = t(), S = s.S, D = s.D;
   paintBg(x, W, H, "#3d2fd0", "#3d2fd0", "#3d2fd0");
   const font = (w, px) => `${w} ${px}px Geist, system-ui, sans-serif`;
-  drawAstro(x, W / 2 - 180, 170 - bounce, 360);
+  drawSol(x, W / 2, 170 + 360 * 0.98, 360 * 0.27 * (1 - bounce / 60));
+  drawAstro(x, W / 2 - 180, 170 - bounce, 360, false);
   x.fillStyle = "#fff"; x.textAlign = "center";
   x.font = font(700, 40); x.globalAlpha = .85; x.fillText(L.shareTitle(WRAP.year, s.name), W / 2, 640); x.globalAlpha = 1;
   x.font = font(850, 96); fitText(x, L.per[D.persona][0], W / 2, 750, W - 140, 96, 850);
@@ -1464,8 +1465,8 @@ function drawScene(x, W, H, sc, p, el) {
   wrapLines(x, sc.sub || "", W - 200).slice(0, 4).forEach((l, i) => x.fillText(l, W / 2, 920 + i * 66));
   x.restore();
   const hop = Math.abs(Math.sin(el * 4.2)) * 46;
-  x.globalAlpha = 0.25; x.fillStyle = "#000"; x.beginPath(); x.ellipse(W / 2, 1655, 120 - hop, 16, 0, 0, 7); x.fill(); x.globalAlpha = 1;
-  drawAstro(x, W / 2 - 160, 1330 - hop + (1 - ease(p / 0.3)) * 400, 320);
+  drawSol(x, W / 2, 1330 + 320 * 0.98, 320 * 0.27 * (1 - hop / 92));
+  drawAstro(x, W / 2 - 160, 1330 - hop + (1 - ease(p / 0.3)) * 400, 320, false);
   if (sc.confetti) CONF.forEach(([cx, cy, dx, col, r]) => { x.save(); x.fillStyle = col; x.translate((cx + dx * p) * W, (cy + p * 1.2) * H - 200); x.rotate(r + p * 8); x.fillRect(-7, -11, 14, 22); x.restore(); });
 }
 async function recordVideo() {
@@ -1519,11 +1520,15 @@ function fitText(x, txt, X, Y, maxW, px, w, align = "center") {
   x.textAlign = align; x.fillText(txt, X, Y);
 }
 function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
-function drawAstro(x, X, Y, size) {
+// One shadow on the ground, never attached to the body: it stays put and shrinks while Astro is in the air.
+function drawSol(x, cx, cy, rx) {
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, rx); g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, rx * 0.133, 0, 0, 7); x.fill();
+}
+function drawAstro(x, X, Y, size, sol = true) {
+  if (sol) drawSol(x, X + size / 2, Y + size * 0.98, size * 0.27);
   x.save(); x.translate(X, Y); x.scale(size / 100, size / 100);
   const body = new Path2D(BODY);
-  const sol = x.createRadialGradient(50, 98, 0, 50, 98, 27); sol.addColorStop(0, "rgba(0,0,0,.35)"); sol.addColorStop(1, "rgba(0,0,0,0)");
-  x.fillStyle = sol; x.beginPath(); x.ellipse(50, 98, 27, 3.6, 0, 0, 7); x.fill();
   const skin = x.createRadialGradient(38, 30, 0, 38, 30, 80);
   [["0", "#fff"], [".36", "#f7f8fa"], [".72", "#d8dfea"], ["1", "#929dad"]].forEach(([o, c]) => skin.addColorStop(+o, c));
   x.fillStyle = skin; x.fill(body);

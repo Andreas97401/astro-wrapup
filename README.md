@@ -4,6 +4,14 @@
 
 ![Astro Wrap-Up preview (demo data)](docs/preview.png)
 
+**Fastest way: paste this into Claude Code or Codex.**
+
+```
+Run `npx -y github:Andreas97401/astro-wrapup` in my terminal and open the page it creates.
+```
+
+It runs on your computer and reads your local history. A web chat (claude.ai, ChatGPT) can't do this: it has no access to your history and would make the numbers up. For those, use your export below.
+
 **Start here: [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/).** The page asks one question, which AI you use, and shows the one step for you.
 
 | You use | What to do |
@@ -83,6 +91,12 @@ Claude Code deletes old transcripts after 30 days by default. To keep a full yea
 Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:docs` rebuilds the web version in `docs/`, `npm run qa` opens every slide in headless Chrome (9 screen sizes, both languages, edge-case data, the share buttons and a real video recording) and fails on any overflow, overlap, unreadable text or dead button.
 
 ## Français
+
+**Le plus simple : colle ce prompt dans Claude Code ou Codex.**
+
+```
+Lance `npx -y github:Andreas97401/astro-wrapup --lang fr` dans mon terminal et ouvre la page qu'il crée.
+```
 
 **Ton année avec Claude Code et GPT, racontée comme une story.** Commence sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/) : la page te demande quelle IA tu utilises et te montre la seule étape à faire. Claude Code ou Codex : `npx -y github:Andreas97401/astro-wrapup --lang fr` dans le Terminal. Claude (le site) ou ChatGPT : demande ton export, puis dépose le zip sur la page. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
 
