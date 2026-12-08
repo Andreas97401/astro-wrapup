@@ -12,7 +12,7 @@
 
 Prompt text is not kept. The page quotes two short prompts, with emails, links, keys, file paths and phone numbers masked first. Check them before you share your card: a password or a name typed in plain text is not masked.
 
-The web version ([andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/)) reads your zip inside your browser. It is a static page: nothing is sent anywhere.
+The web version ([andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/)) reads your zip inside your browser. It is a static page: your zip and your stats are never sent anywhere. The site only counts visits with [GoatCounter](https://www.goatcounter.com): one anonymous request per visit (page and the site you came from), no cookie, skipped with Do Not Track. The page the command writes on your computer has no counter.
 
 ## Supported versions
 
