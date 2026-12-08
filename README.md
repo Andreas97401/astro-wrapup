@@ -4,24 +4,20 @@
 
 ![Astro Wrap-Up preview (demo data)](docs/preview.png)
 
-**Fastest way: paste this into Claude Code or Codex.**
+**Which one is you?**
+
+**1. Claude Code or Codex** (they can run commands on your computer). Paste this prompt:
 
 ```
 Run `npx -y github:Andreas97401/astro-wrapup` in my terminal and open the page it creates.
 ```
 
-It runs on your computer and reads your local history. A web chat (claude.ai, ChatGPT) can't do this: it has no access to your history and would make the numbers up. For those, use your export below.
+**2. Claude or ChatGPT in the browser or the app** (no terminal). A prompt can't work here: the chat can't read your history and would invent the numbers. Two steps instead:
 
-**Start here: [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/).** The page asks one question, which AI you use, and shows the one step for you.
+1. Ask for your export. In Claude (website or desktop app): Settings, Privacy, Export data. In ChatGPT: Settings, Data controls, Export data. The zip arrives by email.
+2. Drop the zip on [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/). It is read inside your browser, nothing is uploaded.
 
-| You use | What to do |
-|---|---|
-| **Claude Code or Codex** (terminal) | Paste `npx -y github:Andreas97401/astro-wrapup` in your Terminal. It finds your history by itself, then offers to add your exports. |
-| **Claude** (claude.ai, website or app) | Ask for your export (Settings, Privacy, Export data, on the website or desktop app), then drop the zip on the page. |
-| **ChatGPT** | Ask for your export (Settings, Data controls, Export data), then drop the zip on the page. |
-| **Several** | Run the command and drag your zips into the Terminal when it asks, or drop all the zips on the page at once. |
-
-Zips are read inside the page or on your computer: nothing is uploaded.
+**Using several?** Run the command and drag your zips into the Terminal when it asks, or drop all the zips on the page at once.
 
 Already living in Claude Code? There is also a plugin: `/plugin install astro-wrapup --marketplace Andreas97401/astro-wrapup`, then `/astro-wrapup:wrapup`.
 
@@ -92,11 +88,18 @@ Node 18 or newer, zero dependencies. `npm test` runs the suite, `npm run build:d
 
 ## Français
 
-**Le plus simple : colle ce prompt dans Claude Code ou Codex.**
+**Tu utilises quoi ?**
+
+**1. Claude Code ou Codex** (ils peuvent lancer des commandes sur ton ordinateur). Colle ce prompt :
 
 ```
 Lance `npx -y github:Andreas97401/astro-wrapup --lang fr` dans mon terminal et ouvre la page qu'il crée.
 ```
+
+**2. Claude ou ChatGPT dans le navigateur ou l'appli** (pas de terminal). Un prompt ne peut pas marcher ici : le chat ne lit pas ton historique et inventerait les chiffres. Deux étapes à la place :
+
+1. Demande ton export. Claude (site ou appli ordinateur) : Paramètres, Confidentialité, Exporter les données. ChatGPT : Paramètres, Contrôle des données, Exporter les données. Le zip arrive par mail.
+2. Dépose le zip sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/?lang=fr). Il est lu dans ton navigateur, rien n'est envoyé.
 
 **Ton année avec Claude Code et GPT, racontée comme une story.** Commence sur [andreas97401.github.io/astro-wrapup](https://andreas97401.github.io/astro-wrapup/) : la page te demande quelle IA tu utilises et te montre la seule étape à faire. Claude Code ou Codex : `npx -y github:Andreas97401/astro-wrapup --lang fr` dans le Terminal. Claude (le site) ou ChatGPT : demande ton export, puis dépose le zip sur la page. Tout reste sur ton ordinateur : rien n'est envoyé nulle part. Le coût affiché est une estimation au tarif public de l'API, pas ta facture.
 
